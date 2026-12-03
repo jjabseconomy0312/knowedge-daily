@@ -764,7 +764,7 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
     });
   }
 
-  /* ---------------- voice: 브라우저 내장 음성 (en-GB 우선) ---------------- */
+  /* ---------------- voice: 브라우저 내장 음성 (en-GB 우선, 안드로이드 안정화) ---------------- */
   var synth = window.speechSynthesis;
   var speechOk = !!synth && typeof window.SpeechSynthesisUtterance === 'function';
   var rate = parseFloat(ssGet('tk.rate')) || 1;
@@ -775,6 +775,8 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
   var stopBtn = document.getElementById('stopall');
   var noteEl = document.getElementById('voicenote');
   var liveUtt = [];
+  var speechTimer = null;
+  var speechKeep = null;
 
   function canPlay(){ return speechOk; }
 
@@ -796,34 +798,78 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
     return out;
   }
 
-  function stopSpeech(){
-    try { synth.cancel(); } catch(e){}
-    liveUtt = [];
+  function clearSpeechTimers(){
+    if (speechTimer) { clearTimeout(speechTimer); speechTimer = null; }
+    if (speechKeep) { clearInterval(speechKeep); speechKeep = null; }
   }
 
-  /* 긴 문장은 180자 안팎으로 나눠 이어 읽음 — 기기 음성이 긴 글에서 끊기는 경우 대비 */
-  function saySpeech(text, done, my){
+  function stopSpeech(){
+    clearSpeechTimers();
+    liveUtt = [];
+    if (!speechOk) return;
+    try {
+      if (synth.speaking || synth.pending) synth.cancel();
+    } catch(e){}
+  }
+
+  /* 긴 문장은 180자 안팎으로 나눠 이어 읽음 — 안드로이드 cancel-speak 충돌·끊김·멈춤 대비 */
+  function saySpeech(text, done, my, needDelay){
     if (!speechOk) { if (my === gen && done) done(); return; }
     var clips = chunksOf(text);
     if (!clips.length) { if (my === gen && done) done(); return; }
 
-    function next(i){
+    function next(i, fallbackLocal){
       if (my !== gen) return;
-      if (i >= clips.length) { if (done) done(); return; }
-      var v = pickVoice();
+      if (i >= clips.length) { clearSpeechTimers(); if (done) done(); return; }
+      try { if (synth.paused) synth.resume(); } catch(e){}
+      var v = fallbackLocal ? null : pickVoice();
       var u = new window.SpeechSynthesisUtterance(clips[i]);
       u.lang = v ? v.lang : 'en-GB';
       if (v) u.voice = v;
       u.rate = rate;
       u.pitch = 1;
-      var moved = false;
-      function go(){ if (moved) return; moved = true; if (my === gen) next(i + 1); }
+      var started = false, moved = false;
+      var startWatch = setTimeout(function(){
+        if (moved || my !== gen) return;
+        if (!started && !fallbackLocal && v) {
+          moved = true;
+          clearSpeechTimers();
+          try { synth.cancel(); } catch(e){}
+          setTimeout(function(){ next(i, true); }, 60);
+        }
+      }, 2500);
+      var maxMs = Math.max(9000, Math.round(clips[i].length * 140 / Math.max(rate, 0.5)));
+      speechTimer = setTimeout(function(){ go(); }, maxMs);
+      if (!speechKeep) {
+        speechKeep = setInterval(function(){
+          try { if (synth.paused) synth.resume(); } catch(e){}
+        }, 7000);
+      }
+      function go(){
+        if (moved) return;
+        moved = true;
+        clearTimeout(startWatch);
+        clearSpeechTimers();
+        if (my === gen) next(i + 1, fallbackLocal);
+      }
+      u.onstart = function(){ started = true; };
       u.onend = go;
-      u.onerror = go;
+      u.onerror = function(){
+        if (moved || my !== gen) return;
+        if (!started && !fallbackLocal && v) {
+          moved = true;
+          clearTimeout(startWatch);
+          clearSpeechTimers();
+          setTimeout(function(){ next(i, true); }, 60);
+        } else {
+          go();
+        }
+      };
       liveUtt = [u];  /* Chrome에서 발화 객체가 GC로 끊기는 문제 방지 */
       try { synth.speak(u); } catch(e){ go(); }
     }
-    next(0);
+    if (needDelay) setTimeout(function(){ next(0, false); }, 70);
+    else next(0, false);
   }
 
   var rateBtns = [].slice.call(document.querySelectorAll('#rateseg button'));
@@ -897,8 +943,10 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
 
   function speak(text, done){
     var my = ++gen;
+    var needDelay = false;
+    try { needDelay = !!(speechOk && (synth.speaking || synth.pending)); } catch(e){}
     stopSpeech();
-    saySpeech(text, done, my);
+    saySpeech(text, done, my, needDelay);
   }
 
   function playAt(gi, chain){
