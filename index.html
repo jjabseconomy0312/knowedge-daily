@@ -623,6 +623,7 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
       '<div class="playbar">' +
         '<button class="btn primary" id="playall">▶ 전체 듣기</button>' +
         '<button class="btn ghost" id="stopall">■ 정지</button>' +
+        '<div class="seg" id="accentseg" aria-label="발음 선택"><button type="button" data-accent="en-GB" class="on">🇬🇧 영국</button><button type="button" data-accent="en-US">🇺🇸 미국</button></div>' +
         '<span class="voicenote" id="voicenote"></span>' +
       '</div>' +
       readHtml +
@@ -768,6 +769,7 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
   var synth = window.speechSynthesis;
   var speechOk = !!synth && typeof window.SpeechSynthesisUtterance === 'function';
   var rate = parseFloat(ssGet('tk.rate')) || 1;
+  var accent = ssGet('tk.accent') === 'en-US' ? 'en-US' : 'en-GB';
   var gen = 0;
   var playingAll = false;
   var current = -1;
@@ -824,7 +826,7 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
       try { if (synth.paused) synth.resume(); } catch(e){}
       var v = fallbackLocal ? null : pickVoice();
       var u = new window.SpeechSynthesisUtterance(clips[i]);
-      u.lang = v ? v.lang : 'en-GB';
+      u.lang = v ? v.lang : accent;
       if (v) u.voice = v;
       u.rate = rate;
       u.pitch = 1;
@@ -887,21 +889,44 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
     });
   });
 
+  var accentBtns = [].slice.call(document.querySelectorAll('#accentseg button'));
+  accentBtns.forEach(function(b){
+    if (b.getAttribute('data-accent') === accent) {
+      accentBtns.forEach(function(x){ x.classList.remove('on'); });
+      b.classList.add('on');
+    }
+    b.addEventListener('click', function(){
+      var next = b.getAttribute('data-accent') === 'en-US' ? 'en-US' : 'en-GB';
+      if (next === accent) return;
+      accent = next;
+      accentBtns.forEach(function(x){ x.classList.remove('on'); });
+      b.classList.add('on');
+      ssSet('tk.accent', accent);
+      voiceNote();
+      if (canPlay() && current >= 0) playAt(current, playingAll);
+    });
+  });
+
   function pickVoice(){
     if (!speechOk) return null;
     var vs = [];
     try { vs = synth.getVoices() || []; } catch(e){ vs = []; }
     if (!vs.length) return null;
     var gb = vs.filter(function(v){ return /^en[-_]GB/i.test(v.lang || ''); });
-    if (gb.length) {
-      var pref = null;
-      for (var i = 0; i < gb.length; i++) {
-        if (/female|serena|kate|sonia|libby|hazel|google uk english female/i.test(gb[i].name || '')) { pref = gb[i]; break; }
-      }
-      return pref || gb[0];
-    }
     var us = vs.filter(function(v){ return /^en[-_]US/i.test(v.lang || ''); });
-    if (us.length) return us[0];
+    var primary = accent === 'en-US' ? us : gb;
+    var secondary = accent === 'en-US' ? gb : us;
+    if (primary.length) {
+      var pref = null;
+      var pat = accent === 'en-US'
+        ? /female|samantha|aria|jenny|ava|google us english/i
+        : /female|serena|kate|sonia|libby|hazel|google uk english female/i;
+      for (var i = 0; i < primary.length; i++) {
+        if (pat.test(primary[i].name || '')) { pref = primary[i]; break; }
+      }
+      return pref || primary[0];
+    }
+    if (secondary.length) return secondary[0];
     var any = vs.filter(function(v){ return /^en/i.test(v.lang || ''); });
     return any.length ? any[0] : null;
   }
@@ -910,10 +935,11 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
     if (!noteEl) return;
     if (!speechOk) { noteEl.textContent = '이 브라우저에서는 음성을 재생할 수 없어요. 원문과 번역으로 공부해 주세요.'; return; }
     var v = pickVoice();
-    var tag = v ? (/^en[-_]GB/i.test(v.lang || '') ? '영국식' : (/^en[-_]US/i.test(v.lang || '') ? '미국식' : '영어')) : '';
+    var accLabel = accent === 'en-US' ? '미국식' : '영국식';
+    var tag = v ? (/^en[-_]GB/i.test(v.lang || '') ? '영국식' : (/^en[-_]US/i.test(v.lang || '') ? '미국식' : '영어')) : accLabel;
     noteEl.textContent = v
       ? (tag + ' 음성으로 재생' + (v.name ? ' · ' + v.name : ''))
-      : '기기 기본 영어 음성으로 재생';
+      : ('기기 기본 ' + accLabel + ' 음성으로 재생');
   }
 
   function setPlayBtn(){
