@@ -160,6 +160,16 @@
   .vsrc{margin:11px 0 0;padding:9px 11px;background:var(--card2);border-radius:10px;
     font-family:Georgia,"Times New Roman",serif;font-size:13.5px;line-height:1.55;color:var(--ink2)}
   .vsrcKo{display:block;font-family:Pretendard,sans-serif;font-size:12px;color:var(--muted);margin-top:5px;line-height:1.5}
+
+  .vsrchd,.exrow{display:flex;align-items:flex-start;justify-content:space-between;gap:8px}
+  .vsrcen,.exen{flex:1;min-width:0}
+  .wb-search{width:100%;font-family:Pretendard,sans-serif;font-size:14px;padding:10px 12px;border-radius:11px;
+    border:1.5px solid var(--line);background:var(--card);color:var(--ink);outline:none;margin-bottom:10px}
+  .wb-search:focus{border-color:var(--accent)}
+  .wb-group{margin-top:14px}
+  .wb-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 0 8px;padding:0 2px;
+    font-size:12px;font-weight:800;color:var(--muted)}
+  .wb-head b{color:var(--ink2)}
   .vex{margin-top:11px}
   .vex h3{font-size:10.5px;letter-spacing:.14em;color:var(--accent);margin:0 0 6px;font-weight:800}
   .vex ul{list-style:none;margin:0;padding:0;display:grid;gap:7px}
@@ -476,18 +486,22 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
 
   var vocabHtml = D.vocab.map(function(v){
     var ex = v.examples.map(function(e){
-      return '<li><span class="exen">' + esc(e.en) + '</span><span class="exko">' + esc(e.ko) + '</span></li>';
+      return '<li><div class="exrow"><span class="exen">' + esc(e.en) + '</span>' +
+        '<button class="wspk" type="button" data-speaktext="' + esc(e.en) + '" aria-label="활용 예문 듣기">🔊</button></div>' +
+        '<span class="exko">' + esc(e.ko) + '</span></li>';
     }).join('');
     return '<article class="vcard" data-v="' + esc(v.id) + '">' +
       '<div class="vtop">' +
         '<div class="wrow"><span class="word">' + esc(v.word) + '</span>' +
-          '<button class="wspk" data-word="' + esc(v.id) + '" aria-label="발음 듣기">🔊</button>' +
+          '<button class="wspk" type="button" data-word="' + esc(v.id) + '" aria-label="단어 발음 듣기">🔊</button>' +
           '<span class="ipa">' + esc(v.ipa) + '</span>' +
           '<button class="vstate" data-check="' + esc(v.id) + '" aria-pressed="false" aria-label="암기 상태 바꾸기">' +
             '<span class="vico">⭕</span><span class="vtxt">아직 안 외움</span></button></div>' +
         '<div class="pos"><i>' + esc(v.pos) + '</i> · ' + esc(v.ko) + '</div>' +
       '</div>' +
-      '<p class="vsrc">' + esc(v.src) + '<span class="vsrcKo">' + esc(v.srcKo) + '</span></p>' +
+      '<p class="vsrc"><span class="vsrchd"><span class="vsrcen">' + esc(v.src) + '</span>' +
+        '<button class="wspk" type="button" data-speaktext="' + esc(v.src) + '" aria-label="예문 듣기">🔊</button></span>' +
+        '<span class="vsrcKo">' + esc(v.srcKo) + '</span></p>' +
       '<div class="vex"><h3>활용</h3><ul>' + ex + '</ul></div>' +
       '<p class="tip"><span class="tiplab">TIP</span>' + esc(v.tip) + '</p>' +
     '</article>';
@@ -610,7 +624,7 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
     '</section>' +
     '<nav class="tabs" role="tablist">' +
       '<button class="tab on" data-tab="read" role="tab"><span class="ei">📖</span>원문</button>' +
-      '<button class="tab" data-tab="vocab" role="tab"><span class="ei">💡</span>단어</button>' +
+      '<button class="tab" data-tab="vocab" role="tab"><span class="ei">💡</span>단어</button><button class="tab" data-tab="wordbook" role="tab"><span class="ei">📚</span>단어장</button>' +
       '<button class="tab" data-tab="quiz" role="tab"><span class="ei">✍️</span>빈칸</button>' +
       '<button class="tab" data-tab="talk" role="tab"><span class="ei">🗣️</span>대화</button>' +
       '<button class="tab" data-tab="record" role="tab"><span class="ei">📈</span>기록</button>' +
@@ -641,6 +655,16 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
       '<p class="vempty" id="vempty" hidden>‘안 외운 것만’ 보기에 남은 단어가 없어요.<br>오늘 단어를 모두 외웠습니다! ✅ ‘외운 것’ 보기에서 다시 점검해 보세요.</p>' +
       '<div class="finishslot"></div>' +
       '<div class="pfoot"><small>외운 단어는 ✅로 표시되고 ‘안 외운 것만’ 보기에서 모아 볼 수 있어요.<br>내일 새 호가 올라오면 오늘 표시는 그대로 두고 새로 시작합니다.</small></div>' +
+    '</section>' +
+    '<section class="panel" id="panel-wordbook">' +
+      '<div class="playbar" style="margin-bottom:10px"><span class="voicenote">호수별로 배운 단어가 자동으로 계속 쌓이는 누적 단어장이에요.</span></div>' +
+      '<div class="vfilters" id="wbfilters">' +
+        '<button class="vfilter on" data-wbfilter="all">전체 <b id="wb-all">0</b></button>' +
+        '<button class="vfilter" data-wbfilter="todo">안 외운 것만 <b id="wb-todo">0</b></button>' +
+        '<button class="vfilter" data-wbfilter="done">외운 것 <b id="wb-done">0</b></button>' +
+      '</div>' +
+      '<input class="wb-search" id="wbsearch" type="search" placeholder="누적 단어·뜻 검색..." autocomplete="off">' +
+      '<div id="wblist"></div>' +
     '</section>' +
     '<section class="panel" id="panel-quiz">' +
       '<div class="toolbar" style="margin:2px 0 10px"><div class="seg" id="modeseg"><button data-mode="type" class="on">직접 입력</button><button data-mode="pick">보기에서 고르기</button></div></div>' +
@@ -1017,6 +1041,12 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
       playAt(parseInt(spk.getAttribute('data-play'), 10), false);
       return;
     }
+    var st = e.target.closest ? e.target.closest('[data-speaktext]') : null;
+    if (st) {
+      e.stopPropagation();
+      playWord(st.getAttribute('data-speaktext'));
+      return;
+    }
     var sent = e.target.closest ? e.target.closest('.sent') : null;
     if (sent) {
       playAt(parseInt(sent.getAttribute('data-flat'), 10), false);
@@ -1088,6 +1118,7 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
       else { checkedV[id] = 1; lsSet(P + 'v.' + id, '1'); }
       updateVocab();
       updateProgress();
+      syncWordbookFromToday(id, !!checkedV[id]);
     });
   });
 
@@ -1116,6 +1147,195 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
     setPlayBtn();
     speak(text, null);
   }
+
+
+  /* ---------------- wordbook: 호수별 누적 단어장 ---------------- */
+  var WB_KEY = 'tk.wordbook.v1';
+  var SEED_ISSUES = [{"slug": "lucy-powell-should-go-back-to-school", "date": "2026-12-01", "title": "Lucy Powell should “go back to school”", "vocab": [{"id": "overhaul", "word": "overhaul", "ipa": "/ˈəʊvəhɔːl/", "pos": "명사·동사", "ko": "전면 개편(하다), 대대적으로 손보다", "src": "Lucy Powell’s education overhaul promises to prepare children for the modern world.", "srcKo": "루시 파월의 교육 전면 개편안은 아이들을 현대 세계에 대비시키겠다고 약속한다.", "examples": [{"en": "We’re doing a complete overhaul of the onboarding process next quarter.", "ko": "다음 분기에 온보딩 절차를 전면 개편할 예정입니다."}, {"en": "The regulator ordered an overhaul of the fee structure.", "ko": "규제 당국은 수수료 체계의 전면 개편을 명령했습니다."}], "tip": "동사로 쓰면 “대대적으로 뜯어고치다” (The board wants to overhaul the risk model). 명사는 보통 an overhaul of + 대상. reform보다 규모가 크고 구조 자체를 바꾼다는 느낌."}, {"id": "unmissable", "word": "unmissable", "ipa": "/ˌʌnˈmɪsəbl/", "pos": "형용사", "ko": "놓칠 수 없는, 반드시 봐야 하는", "src": "…and “make school unmissable”.", "srcKo": "…그리고 “학교를 빠질 수 없는 곳으로 만들겠다”.", "examples": [{"en": "Her keynote is unmissable if you work in fintech.", "ko": "핀테크에서 일한다면 그녀의 기조연설은 놓칠 수 없습니다."}, {"en": "The app turns compliance training into an unmissable five-minute read.", "ko": "그 앱은 컴플라이언스 교육을 놓칠 수 없는 5분짜리 읽을거리로 바꿔 놓았습니다."}], "tip": "영국 일상·마케팅에서 아주 흔한 말 (an unmissable deal, unmissable TV). 격식 문서에서는 essential, must-see 쪽이 무난하다. 반대는 missable (거의 안 씀)."}, {"id": "peruse", "word": "peruse", "ipa": "/pəˈruːz/", "pos": "동사", "ko": "(꼼꼼히) 읽다; (실제로는) 훑어보다", "src": "New sessions to encourage “reading for pleasure” will allow the youth to peruse football magazines.", "srcKo": "‘즐거움을 위한 독서’를 권하는 새 수업에서는 청소년들이 축구 잡지를 훑어보게 해 준다.", "examples": [{"en": "Please peruse the attached draft before Friday’s meeting.", "ko": "금요일 회의 전에 첨부한 초안을 검토해 주세요."}, {"en": "He spent the morning perusing the annual report over coffee.", "ko": "그는 커피를 마시며 연차보고서를 읽으며 아침을 보냈다."}], "tip": "원래 뜻은 “꼼꼼히 읽다”지만 실제로는 “대충 훑어보다”로도 널리 쓰여 뜻이 갈린다. 이메일에서 please peruse는 다소 격식 있고 살짝 거만하게 들릴 수 있으니 please review가 안전."}, {"id": "moronic", "word": "moronic", "ipa": "/məˈrɒnɪk/", "pos": "형용사", "ko": "우둔한, 어리석기 짝이 없는", "src": "This is moronic.", "srcKo": "이건 우둔한 짓이다.", "examples": [{"en": "Cutting the training budget to save money is moronic — we’ll pay for it twice.", "ko": "돈을 아끼려고 교육 예산을 자르는 건 우둔한 짓입니다. 두 번 치르게 될 겁니다."}, {"en": "He apologised for what he called a moronic tweet.", "ko": "그는 스스로 “우둔한 트윗”이라고 부른 글에 대해 사과했다."}], "tip": "강한 구어체 비난. 회의나 상사에게는 쓰지 말고, 가까운 동료와의 사석이나 자기 행동을 자조할 때만. 격식체로는 foolish, ill-judged, short-sighted."}, {"id": "expand-horizons", "word": "expand one’s horizons", "ipa": "/ɪkˈspænd … həˈraɪznz/", "pos": "구", "ko": "시야를 넓히다", "src": "Education should expand a child’s horizons, not “accommodate the limitations of their existing ones”.", "srcKo": "교육은 아이의 시야를 넓혀야지, “아이가 이미 가진 시야의 한계에 맞춰 주는” 것이 아니다.", "examples": [{"en": "A six-month rotation in Singapore would expand her horizons.", "ko": "싱가포르에서의 6개월 순환 근무는 그녀의 시야를 넓혀 줄 것입니다."}, {"en": "I read outside my field to expand my horizons.", "ko": "저는 시야를 넓히려고 제 분야 밖의 글을 읽습니다."}], "tip": "목적어는 반드시 복수 horizons. broaden one’s horizons가 더 자주 쓰이는 같은 표현. 면접·자기소개에서 “왜 해외 근무를 원하나”에 대한 답으로 그대로 쓸 수 있다."}, {"id": "accommodate", "word": "accommodate", "ipa": "/əˈkɒmədeɪt/", "pos": "동사", "ko": "맞춰 주다, 수용하다; (공간이) 들어가다", "src": "…not “accommodate the limitations of their existing ones”.", "srcKo": "…“아이가 이미 가진 시야의 한계에 맞춰 주는” 것이 아니라.", "examples": [{"en": "The new meeting room can accommodate up to 40 people.", "ko": "새 회의실은 최대 40명까지 수용할 수 있습니다."}, {"en": "Could you accommodate a later start for the Seoul team?", "ko": "서울 팀을 위해 시작 시간을 늦춰 줄 수 있나요?"}], "tip": "핵심은 “요구·사정을 받아들여 맞춰 준다”. accommodate + 사람 / 요청 / 일정. 명사 accommodation은 영국식에서 ‘숙소’ 뜻이 먼저다."}, {"id": "one-size-fits-all", "word": "one-size-fits-all", "ipa": "/ˌwʌn saɪz fɪts ˈɔːl/", "pos": "형용사", "ko": "획일적인, 만능식의", "src": "…what she calls the one-size-fits-all “academic straitjacket”…", "srcKo": "…그녀가 획일적인 “학업 구속복”이라 부르는 것…", "examples": [{"en": "A one-size-fits-all policy won’t work across 12 overseas branches.", "ko": "획일적인 정책은 12개 해외 지점에 통하지 않습니다."}, {"en": "Investors are wary of one-size-fits-all ESG scores.", "ko": "투자자들은 획일적인 ESG 점수를 경계합니다."}], "tip": "원래 ‘프리사이즈 옷’에서 온 말. 정책·솔루션을 비판할 때 즐겨 쓴다. 반대 뉘앙스는 tailored, bespoke, case-by-case."}, {"id": "straitjacket", "word": "straitjacket", "ipa": "/ˈstreɪtdʒækɪt/", "pos": "명사", "ko": "구속복; (비유) 속박, 족쇄", "src": "…the one-size-fits-all “academic straitjacket”…", "srcKo": "…획일적인 “학업 구속복”…", "examples": [{"en": "The new rules feel like a straitjacket on product innovation.", "ko": "새 규정은 제품 혁신을 옥죄는 족쇄처럼 느껴집니다."}, {"en": "He refused to put a straitjacket on how the team works.", "ko": "그는 팀의 일하는 방식을 획일적으로 묶어 두기를 거부했다."}], "tip": "철자는 strait(좁은) + jacket. 비유로 쓸 때는 a straitjacket on + 대상. 규제·관행을 비판하는 논조에서 자주 등장한다."}, {"id": "leave-aside", "word": "leave aside", "ipa": "/liːv əˈsaɪd/", "pos": "구동사", "ko": "차치하다, 논외로 하다", "src": "Leaving aside the fact that England already offers a wide range of technical and vocational qualifications, this whole analysis mistakes an economic problem for an educational one.", "srcKo": "잉글랜드가 이미 다양한 기술·직업 자격을 제공한다는 사실은 차치하더라도, 이 분석 전체는 경제 문제를 교육 문제로 착각하고 있다.", "examples": [{"en": "Leaving aside the cost, the timeline is unrealistic.", "ko": "비용은 차치하고, 일정이 비현실적입니다."}, {"en": "Leaving aside who’s to blame, what do we do next?", "ko": "누구 책임인지는 논외로 하고, 다음에 뭘 할까요?"}], "tip": "회의에서 “일단 그건 제쳐 두고”로 논점을 정리할 때 유용. 문장 앞에 Leaving aside X, Y 형태로 쓴다. setting aside, apart from도 같은 기능."}, {"id": "dismantle", "word": "dismantle", "ipa": "/dɪsˈmæntl/", "pos": "동사", "ko": "해체하다, 철거하다; (제도·조직을) 없애다", "src": "Powell wants to dismantle a world-leading education system to solve a completely unrelated problem.", "srcKo": "파월은 전혀 무관한 문제를 풀겠다고 세계 최고 수준의 교육 시스템을 해체하려 한다.", "examples": [{"en": "The ministry plans to dismantle the current licensing regime by 2028.", "ko": "그 부처는 2028년까지 현행 인허가 제도를 없앨 계획입니다."}, {"en": "It took a year to dismantle the silos between the two divisions.", "ko": "두 사업부 사이의 칸막이를 허무는 데 1년이 걸렸습니다."}], "tip": "기계·가구의 물리적 해체와 제도·조직의 해체 모두에 쓴다. 반대는 build up, put in place. 정치 기사에서 ‘규제 철폐’를 비판적으로 표현할 때 자주 나온다."}]}];
+  var wbFilter = ssGet('tk.wbfilter') || 'all';
+  if (['all', 'todo', 'done'].indexOf(wbFilter) === -1) wbFilter = 'all';
+  var wbQuery = '';
+
+  function wbKeyOf(slug, word){
+    return String(slug || '') + '::' + String(word || '').trim().toLowerCase();
+  }
+
+  function loadWordbook(){
+    var list = [];
+    try {
+      var raw = lsGet(WB_KEY);
+      if (raw) list = JSON.parse(raw);
+      if (!Array.isArray(list)) list = [];
+    } catch(e) { list = []; }
+    var byKey = {};
+    list.forEach(function(item){
+      if (item && item.word) byKey[wbKeyOf(item.issueSlug, item.word)] = item;
+    });
+
+    var changed = false;
+    function mergeIssue(iss){
+      var slug = iss.slug || '';
+      var date = iss.date || '';
+      var title = iss.title || slug;
+      (iss.vocab || []).forEach(function(v){
+        var k = wbKeyOf(slug, v.word);
+        var isToday = slug === ISSUE.slug;
+        var todayDone = isToday ? !!checkedV[v.id] : false;
+        if (!byKey[k]) {
+          var entry = {
+            key: k,
+            id: v.id || '',
+            word: v.word,
+            ipa: v.ipa || '',
+            pos: v.pos || '',
+            ko: v.ko || '',
+            src: v.src || '',
+            srcKo: v.srcKo || '',
+            examples: v.examples || [],
+            tip: v.tip || '',
+            issueSlug: slug,
+            issueDate: date,
+            issueTitle: title,
+            done: todayDone
+          };
+          list.push(entry);
+          byKey[k] = entry;
+          changed = true;
+        } else {
+          byKey[k].id = v.id || byKey[k].id;
+          if (isToday && byKey[k].done !== todayDone) {
+            byKey[k].done = todayDone;
+            changed = true;
+          }
+        }
+      });
+    }
+
+    mergeIssue({ slug: ISSUE.slug, date: ISSUE.date, title: ISSUE.title, vocab: D.vocab });
+    SEED_ISSUES.forEach(mergeIssue);
+    if (changed) {
+      try { lsSet(WB_KEY, JSON.stringify(list)); } catch(e){}
+    }
+    return list;
+  }
+
+  var wordbook = loadWordbook();
+
+  function saveWordbook(){
+    try { lsSet(WB_KEY, JSON.stringify(wordbook)); } catch(e){}
+  }
+
+  function syncWordbookFromToday(id, done){
+    wordbook.forEach(function(item){
+      if (item.issueSlug === ISSUE.slug && item.id === id) item.done = !!done;
+    });
+    saveWordbook();
+    renderWordbook();
+  }
+
+  function renderWordbook(){
+    var wrap = document.getElementById('wblist');
+    if (!wrap) return;
+    var total = wordbook.length;
+    var done = 0;
+    wordbook.forEach(function(x){ if (x.done) done++; });
+    var left = total - done;
+    var eAll = document.getElementById('wb-all');
+    var eTodo = document.getElementById('wb-todo');
+    var eDone = document.getElementById('wb-done');
+    if (eAll) eAll.textContent = total;
+    if (eTodo) eTodo.textContent = left;
+    if (eDone) eDone.textContent = done;
+
+    [].slice.call(document.querySelectorAll('[data-wbfilter]')).forEach(function(b){
+      b.classList.toggle('on', b.getAttribute('data-wbfilter') === wbFilter);
+    });
+
+    var q = wbQuery.trim().toLowerCase();
+    var filtered = wordbook.filter(function(item){
+      if (wbFilter === 'todo' && item.done) return false;
+      if (wbFilter === 'done' && !item.done) return false;
+      if (q) {
+        var hay = (item.word + ' ' + item.ko + ' ' + item.pos + ' ' + (item.issueTitle || '')).toLowerCase();
+        if (hay.indexOf(q) === -1) return false;
+      }
+      return true;
+    });
+
+    if (!filtered.length) {
+      wrap.innerHTML = '<p class="vempty">조건에 맞는 누적 단어가 없어요.</p>';
+      return;
+    }
+
+    var groups = [];
+    var gmap = {};
+    filtered.slice().sort(function(a, b){
+      return String(b.issueDate || '').localeCompare(String(a.issueDate || ''));
+    }).forEach(function(item){
+      var gk = (item.issueDate || '') + ' · ' + (item.issueTitle || item.issueSlug || '');
+      if (!gmap[gk]) { gmap[gk] = []; groups.push({ head: gk, date: item.issueDate || '', title: item.issueTitle || '', items: gmap[gk] }); }
+      gmap[gk].push(item);
+    });
+
+    wrap.innerHTML = groups.map(function(g){
+      var cards = g.items.map(function(v){
+        var ex = (v.examples || []).map(function(e){
+          return '<li><div class="exrow"><span class="exen">' + esc(e.en) + '</span>' +
+            '<button class="wspk" type="button" data-speaktext="' + esc(e.en) + '" aria-label="활용 예문 듣기">🔊</button></div>' +
+            '<span class="exko">' + esc(e.ko) + '</span></li>';
+        }).join('');
+        return '<article class="vcard' + (v.done ? ' done' : '') + '" data-wbk="' + esc(v.key) + '">' +
+          '<div class="vtop">' +
+            '<div class="wrow"><span class="word">' + esc(v.word) + '</span>' +
+              '<button class="wspk" type="button" data-speaktext="' + esc(v.word) + '" aria-label="단어 듣기">🔊</button>' +
+              '<span class="ipa">' + esc(v.ipa) + '</span>' +
+              '<button class="vstate' + (v.done ? ' on' : '') + '" type="button" data-wbcheck="' + esc(v.key) + '" aria-pressed="' + (v.done ? 'true' : 'false') + '">' +
+                '<span class="vico">' + (v.done ? '✅' : '⭕') + '</span><span class="vtxt">' + (v.done ? '외웠어요' : '아직 안 외움') + '</span></button></div>' +
+            '<div class="pos"><i>' + esc(v.pos) + '</i> · ' + esc(v.ko) + '</div>' +
+          '</div>' +
+          (v.src ? '<p class="vsrc"><span class="vsrchd"><span class="vsrcen">' + esc(v.src) + '</span>' +
+            '<button class="wspk" type="button" data-speaktext="' + esc(v.src) + '" aria-label="예문 듣기">🔊</button></span>' +
+            '<span class="vsrcKo">' + esc(v.srcKo || '') + '</span></p>' : '') +
+          (ex ? '<div class="vex"><h3>활용</h3><ul>' + ex + '</ul></div>' : '') +
+        '</article>';
+      }).join('');
+      return '<section class="wb-group"><div class="wb-head"><span>📅 ' + esc(g.date) + '</span><b>' + g.items.length + '개</b></div>' + cards + '</section>';
+    }).join('');
+  }
+
+  [].slice.call(document.querySelectorAll('[data-wbfilter]')).forEach(function(b){
+    b.addEventListener('click', function(){
+      wbFilter = b.getAttribute('data-wbfilter');
+      ssSet('tk.wbfilter', wbFilter);
+      renderWordbook();
+    });
+  });
+  var wbSearchEl = document.getElementById('wbsearch');
+  if (wbSearchEl) wbSearchEl.addEventListener('input', function(){
+    wbQuery = wbSearchEl.value || '';
+    renderWordbook();
+  });
+  document.addEventListener('click', function(e){
+    var wbBtn = e.target.closest ? e.target.closest('[data-wbcheck]') : null;
+    if (!wbBtn) return;
+    e.stopPropagation();
+    var k = wbBtn.getAttribute('data-wbcheck');
+    for (var i = 0; i < wordbook.length; i++) {
+      if (wordbook[i].key === k) {
+        wordbook[i].done = !wordbook[i].done;
+        if (wordbook[i].issueSlug === ISSUE.slug && wordbook[i].id) {
+          if (wordbook[i].done) { checkedV[wordbook[i].id] = 1; lsSet(P + 'v.' + wordbook[i].id, '1'); }
+          else { delete checkedV[wordbook[i].id]; lsDel(P + 'v.' + wordbook[i].id); }
+          updateVocab();
+          updateProgress();
+        }
+        saveWordbook();
+        renderWordbook();
+        break;
+      }
+    }
+  });
+  renderWordbook();
 
   /* ---------------- talk: 토론 질문 · 쉬도잉 · 발음 테스트 ---------------- */
   var talkDone = {};
