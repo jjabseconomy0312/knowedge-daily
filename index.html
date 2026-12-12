@@ -42,7 +42,7 @@
     background:var(--bg); color:var(--ink);
     font-family:Pretendard,-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif;
     font-size:16px; line-height:1.6; letter-spacing:-0.01em;
-    padding-bottom:calc(104px + env(safe-area-inset-bottom));
+    padding-bottom:calc(28px + env(safe-area-inset-bottom));
     -webkit-text-size-adjust:100%;
   }
   [hidden]{display:none !important}
@@ -217,6 +217,10 @@
   .chip:active{background:var(--accentbg);border-color:var(--accentline)}
   .q.ok .chip,.q.reveal .chip{opacity:.4}
   .fb b{font-weight:900}
+  .fb .fbv{font-weight:900}
+  .fb .fbr{margin:7px 0 0;font-size:12.5px;line-height:1.62;color:var(--ink2)}
+  .fb .fblab{display:inline-block;font-size:9.5px;font-weight:900;letter-spacing:.06em;color:var(--muted);
+    background:var(--card);border:1px solid var(--line);border-radius:5px;padding:1px 5px;margin-right:6px;vertical-align:1px}
 
 
   /* ---------- stage (1단계 듣기) ---------- */
@@ -323,57 +327,6 @@
   .cdow,.cgrid{max-width:440px;margin-left:auto;margin-right:auto}
   @media (min-width:900px){ .stage,.mission,.calendar{max-width:760px} }
 
-  /* ---------- talk: 대화 연습 ---------- */
-  .talkintro{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:14px 15px;margin:2px 0 12px;box-shadow:var(--sh)}
-  .talkintro h3{margin:0;font-size:15px;font-weight:900;letter-spacing:-.03em}
-  .talkintro p{margin:6px 0 0;font-size:12.5px;line-height:1.6;color:var(--ink2)}
-  .talksteps{display:flex;gap:6px;flex-wrap:wrap;margin-top:9px}
-  .talksteps span{font-size:11px;font-weight:800;color:var(--accent);background:var(--accentbg);border:1px solid var(--accentline);border-radius:999px;padding:3px 8px}
-  .talkcount{margin:10px 0 0;font-size:12px;color:var(--muted)}
-  .talkcount b{color:var(--ink);font-weight:800}
-  .tq{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:14px;margin-bottom:12px;box-shadow:var(--sh)}
-  .tq.done{border-color:var(--ok);background:var(--okbg)}
-  .tqhead{display:flex;align-items:center;gap:8px}
-  .tqnum{font-family:Georgia,serif;font-size:12px;font-weight:700;letter-spacing:.1em;color:var(--accent)}
-  .tqtip{font-size:10.5px;font-weight:800;color:var(--muted);background:var(--card2);border:1px solid var(--line);border-radius:999px;padding:2px 7px}
-  .tqhead .tspk{margin-left:auto}
-  .tspk{border:1px solid var(--line);background:var(--card2);color:var(--ink);font-family:inherit;font-size:13px;line-height:1;padding:7px 9px;border-radius:9px;cursor:pointer}
-  .tspk:active{transform:scale(.96)}
-  .tqen{font-family:Georgia,"Iowan Old Style","Times New Roman",serif;font-size:17px;line-height:1.55;margin:9px 0 0;color:var(--ink)}
-  .tqko{margin:6px 0 0;font-size:13px;line-height:1.6;color:var(--muted);padding-left:9px;border-left:2px solid var(--line2)}
-  .tqbtns{display:flex;gap:7px;flex-wrap:wrap;margin-top:11px}
-  .tbtn{border:1px solid var(--line);background:var(--card2);color:var(--ink);font-family:inherit;font-size:12.5px;font-weight:800;
-    padding:9px 12px;border-radius:10px;cursor:pointer;letter-spacing:-.02em}
-  .tbtn:active{transform:scale(.98)}
-  .tbtn.on{background:var(--ok);border-color:var(--ok);color:#fff}
-  .tbtn.primary{background:var(--navy);border-color:var(--navy);color:var(--bg)}
-  @media (prefers-color-scheme:dark){ .tbtn.primary{color:#0e0f12} }
-  .tans{margin-top:12px;padding-top:12px;border-top:1px dashed var(--line)}
-  .tanshead{display:flex;align-items:center;gap:7px;font-size:10.5px;font-weight:900;letter-spacing:.12em;color:var(--accent)}
-  .tanshead .tspk{margin-left:auto;letter-spacing:0;font-size:12px;padding:5px 7px}
-  .tansen{margin:8px 0 0;font-family:Georgia,"Times New Roman",serif;font-size:15px;line-height:1.6;color:var(--ink)}
-  .tansko{margin:6px 0 0;font-size:12.5px;line-height:1.6;color:var(--muted)}
-  .tkeys{margin-top:11px;padding:9px 11px;background:var(--card2);border-radius:10px}
-  .tkeys b{display:block;font-size:10px;letter-spacing:.1em;color:var(--accent);margin-bottom:5px}
-  .tkeys ul{list-style:none;margin:0;padding:0;display:grid;gap:4px}
-  .tkeys li{font-size:12.5px;line-height:1.5;color:var(--ink2)}
-  .tkeys li em{font-style:normal;font-family:Georgia,serif;color:var(--ink);font-weight:700}
-  .tmy{display:block;width:100%;margin-top:10px;min-height:64px;resize:vertical;font-family:inherit;font-size:14px;line-height:1.5;
-    padding:10px 11px;border-radius:10px;border:1px solid var(--line);background:var(--card2);color:var(--ink);outline:none}
-  .tmy:focus{border-color:var(--accent)}
-  .micbox{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:14px;margin-bottom:12px;box-shadow:var(--sh)}
-  .mictitle{display:flex;align-items:center;gap:7px;font-size:13.5px;font-weight:900;letter-spacing:-.02em}
-  .micbadge{font-size:9.5px;font-weight:900;letter-spacing:.06em;color:var(--warn);background:var(--warnbg);border:1px solid var(--warn);border-radius:5px;padding:1px 5px}
-  .mictip{margin:7px 0 0;font-size:12px;line-height:1.6;color:var(--muted)}
-  .microw{display:flex;gap:7px;margin-top:9px;flex-wrap:wrap}
-  .micsel{flex:1 1 150px;min-width:0;font-family:inherit;font-size:13px;padding:9px 10px;border-radius:10px;border:1px solid var(--line);background:var(--card2);color:var(--ink)}
-  .micout{margin:10px 0 0;font-size:12.5px;line-height:1.6;border-radius:10px;padding:9px 11px;background:var(--card2);border:1px solid var(--line);color:var(--ink2)}
-  .micout.heard{font-family:Georgia,"Times New Roman",serif;font-size:14px;color:var(--ink)}
-  .micout b{color:var(--accent)}
-  .aibtn{display:flex;align-items:center;justify-content:center;gap:7px;text-decoration:none;margin:2px 0 10px;
-    background:var(--navy);color:var(--bg);font-weight:800;font-size:13.5px;letter-spacing:-.02em;padding:13px 14px;border-radius:13px}
-  @media (prefers-color-scheme:dark){ .aibtn{color:#0e0f12} }
-
   /* ---------- cover ---------- */
   .cover{position:relative;margin:0 0 14px;border-radius:13px;overflow:hidden;background:var(--card2);border:1px solid var(--line)}
   .cover img{display:block;width:100%;height:auto;aspect-ratio:16/9;object-fit:cover;max-height:330px}
@@ -459,36 +412,6 @@
   .reset{border:1px solid var(--line);background:transparent;color:var(--muted);font-family:inherit;font-size:11.5px;
     padding:7px 12px;border-radius:9px;cursor:pointer}
 
-  /* ---------- dock ---------- */
-  .dock{position:fixed;left:0;right:0;bottom:0;z-index:40;
-    padding:12px 14px calc(10px + env(safe-area-inset-bottom));
-    background:linear-gradient(to top,var(--bg) 62%,rgba(0,0,0,0))}
-  .cta{display:flex;align-items:center;justify-content:center;gap:8px;max-width:840px;margin:0 auto;width:100%;border:0;font-family:inherit;cursor:pointer;
-    background:var(--ctabg);color:var(--ctafg);text-decoration:none;font-weight:800;font-size:14.5px;letter-spacing:-.02em;
-    padding:15px 18px;border-radius:15px;box-shadow:0 8px 22px -12px rgba(0,0,0,.5)}
-  .cta:active{transform:scale(.99)}
-
-  /* ---------- record: 이 기기 기록 ---------- */
-  .statgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
-  .stat{background:var(--card);border:1px solid var(--line);border-radius:13px;padding:12px 13px;box-shadow:var(--sh)}
-  .stat .slab{font-size:11px;font-weight:800;letter-spacing:-.01em;color:var(--muted)}
-  .stat .sval{font-family:Georgia,serif;font-size:26px;font-weight:700;color:var(--accent);line-height:1.2;margin-top:3px}
-  .stat .ssub{font-size:11px;line-height:1.45;color:var(--muted);margin-top:2px}
-  .week{display:flex;gap:6px;margin-top:12px}
-  .day{flex:1 1 0;min-width:0;text-align:center;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:8px 2px 7px}
-  .day .dn{font-size:10px;font-weight:800;color:var(--muted)}
-  .day .dd{font-family:Georgia,serif;font-size:13px;font-weight:700;margin-top:1px;color:var(--ink2)}
-  .day .dot{width:8px;height:8px;border-radius:999px;background:var(--line2);margin:6px auto 0}
-  .day.done{background:var(--accentbg);border-color:var(--accentline)}
-  .day.done .dd{color:var(--accent)}
-  .day.done .dot{background:var(--accent)}
-  .day.today{box-shadow:inset 0 0 0 1.5px var(--navy)}
-  .certline{margin:10px 0 0;font-size:12.5px;line-height:1.6;color:var(--ink2)}
-  .certdate{margin:8px 0 0;font-family:Georgia,serif;font-size:11px;letter-spacing:.02em;color:var(--muted)}
-  .ainote{margin:2px 0 10px;background:var(--card);border:1px dashed var(--line);border-radius:13px;padding:12px 14px;
-    font-size:12.5px;line-height:1.65;color:var(--muted)}
-  .ainote b{display:block;font-size:13px;font-weight:900;letter-spacing:-.02em;color:var(--ink);margin-bottom:3px}
-
   .loading{padding:60px 20px;text-align:center;color:var(--muted);font-size:14px;line-height:1.7}
 
   /* ---------- wide ---------- */
@@ -510,20 +433,12 @@
     .statgrid{grid-template-columns:repeat(4,1fr);gap:12px}
     .cover img{max-height:360px}
     #panel-quiz .q{max-width:760px}
-    .talkgrid{display:grid;grid-template-columns:1fr 1fr;gap:12px;align-items:start}
-    .talkgrid .tq{margin-bottom:0}
-    .tqen{font-size:18px}
     .scorebar{max-width:760px}
-    .cta{max-width:1120px}
   }
 </style>
 </head>
 <body>
 <div class="wrap" id="app"><div class="loading">불러오는 중…</div></div>
-
-<div class="dock">
-  <button class="cta" type="button" id="docktalk">🗣️ 오늘 기사로 영어 대화 연습</button>
-</div>
 
 <script src="data.js"></script>
 <script>
@@ -623,10 +538,9 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
     return '<article class="q ox" data-q="' + esc(q.id) + '">' +
       '<div class="qhead"><span class="qnum">Q' + QNO[q.id] + '</span><span class="qtype">OX</span><span class="qstate"></span></div>' +
       '<p class="qstmt">' + esc(q.statement) + '</p>' +
-      (q.statementKo ? '<p class="qstmtko">' + esc(q.statementKo) + '</p>' : '') +
       '<div class="oxrow"><button class="oxbtn" type="button" data-ox="O" aria-label="O, 맞아요">O</button>' +
         '<button class="oxbtn" type="button" data-ox="X" aria-label="X, 틀려요">X</button></div>' +
-      '<p class="fb" hidden></p>' +
+      '<div class="fb" hidden></div>' +
     '</article>';
   }
 
@@ -641,65 +555,13 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
       '<div class="model" hidden><h4>MODEL ANSWER · 모범 답안</h4><p>' + esc(q.modelAnswer || '') + '</p>' +
         (q.modelAnswerKo ? '<p>' + esc(q.modelAnswerKo) + '</p>' : '') + '</div>' +
       '<div class="selfcheck" hidden><button type="button" data-self="ok">⭕ 맞았어요</button><button type="button" data-self="again">🔁 다시 볼래요</button></div>' +
-      '<p class="fb" hidden></p>' +
+      '<div class="fb" hidden></div>' +
     '</article>';
   }
 
   var quizHtml =
-    (OXQ.length ? '<div class="parthead"><span>PART 1</span>객관식 OX ' + OXQ.length + '문제<small>O / X를 누르면 바로 채점</small></div>' + OXQ.map(oxHtml).join('') : '') +
+    (OXQ.length ? '<div class="parthead"><span>PART 1</span>객관식 OX ' + OXQ.length + '문제<small>O / X를 누르면 정답·한국어 해석·이유가 펼쳐져요</small></div>' + OXQ.map(oxHtml).join('') : '') +
     (SHQ.length ? '<div class="parthead"><span>PART 2</span>간단 서술식 ' + SHQ.length + '문제<small>한 줄로 답하고 정답과 비교</small></div>' + SHQ.map(shortHtml).join('') : '');
-
-  /* ---- 대화 연습 데이터 (없는 호는 기본 질문으로) ---- */
-  var FALLBACK_TALK = [
-    {
-      id: 't1',
-      q: 'In one sentence, what is the main point of today’s article?',
-      qko: '오늘 기사의 핵심 주장을 한 문장으로 말해 보세요.',
-      answer: 'The writer argues that we should look past the headline. What matters is why the change happened and who ends up paying for it.',
-      answerKo: '글쓴이는 헤드라인 너머를 보라고 말합니다. 중요한 것은 왜 그런 변화가 생겼는지, 그리고 그 비용을 누가 치르는가입니다.',
-      keys: [{ en: 'look past the headline', ko: '헤드라인 너머를 보다' }, { en: 'end up paying for it', ko: '결국 비용을 치르다' }]
-    },
-    {
-      id: 't2',
-      q: 'Do you agree with the writer? Why or why not?',
-      qko: '글쓴이의 주장에 동의하시나요? 그 이유는요?',
-      answer: 'I partly agree. The diagnosis is convincing, but I would question how quickly the fix can work in practice.',
-      answerKo: '부분적으로 동의합니다. 진단은 설득력 있지만, 해법이 실제로 얼마나 빨리 통할지는 의문입니다.',
-      keys: [{ en: 'I partly agree', ko: '부분적으로 동의한다' }, { en: 'in practice', ko: '실제로는' }]
-    },
-    {
-      id: 't3',
-      q: 'How would this issue affect someone in your position?',
-      qko: '이 사안이 여러분 같은 사람에게 어떤 영향을 줄까요?',
-      answer: 'It would change the choices I make every day, and the cost would land on ordinary households rather than on the people who set the rules.',
-      answerKo: '매일 하는 선택이 달라질 것이고, 그 비용은 규칙을 정한 사람이 아니라 평범한 가구에 떨어질 것입니다.',
-      keys: [{ en: 'the cost lands on', ko: '비용은 ~에 떨어진다' }, { en: 'set the rules', ko: '규칙을 정하다' }]
-    }
-  ];
-  var TALK = (ISSUE.talk && ISSUE.talk.length) ? ISSUE.talk : FALLBACK_TALK;
-
-  var talkHtml = TALK.map(function(t, i){
-    var keys = (t.keys || []).map(function(k){
-      return '<li><em>' + esc(k.en) + '</em> — ' + esc(k.ko) + '</li>';
-    }).join('');
-    return '<article class="tq" data-tq="' + esc(t.id) + '">' +
-      '<div class="tqhead"><span class="tqnum">Q' + (i + 1) + '</span>' +
-        '<span class="tqtip">토론 질문</span>' +
-        '<button class="tspk" type="button" data-tspeak="' + esc(t.id) + '" aria-label="질문 듣기">🔊</button></div>' +
-      '<p class="tqen">' + esc(t.q) + '</p>' +
-      (t.qko ? '<p class="tqko">' + esc(t.qko) + '</p>' : '') +
-      '<div class="tqbtns"><button class="tbtn primary" type="button" data-shadow="' + esc(t.id) + '">🎤 따라 말했어요</button>' +
-        '<button class="tbtn" type="button" data-reveal="' + esc(t.id) + '">모범 답변 보기</button></div>' +
-      '<div class="tans" data-ans="' + esc(t.id) + '" hidden>' +
-        '<div class="tanshead"><span>MODEL ANSWER</span>' +
-          '<button class="tspk" type="button" data-aspeak="' + esc(t.id) + '" aria-label="모범 답변 듣기">🔊</button></div>' +
-        '<p class="tansen">' + esc(t.answer) + '</p>' +
-        (t.answerKo ? '<p class="tansko">' + esc(t.answerKo) + '</p>' : '') +
-        (keys ? '<div class="tkeys"><b>핵심 표현 · KEY PHRASES</b><ul>' + keys + '</ul></div>' : '') +
-      '</div>' +
-      '<textarea class="tmy" data-mine="' + esc(t.id) + '" rows="3" placeholder="내 답변을 영어로 적어 보세요 (선택)"></textarea>' +
-    '</article>';
-  }).join('');
 
   /* 사용자 요청: ‘오늘의 5분 핵심 브리핑’ 섹션은 화면에서 그리지 않는다. */
 
@@ -753,7 +615,6 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
       '<button class="tab on" data-tab="read" role="tab"><span class="ei">📖</span>원문</button>' +
       '<button class="tab" data-tab="vocab" role="tab"><span class="ei">💡</span>단어</button>' +
       '<button class="tab" data-tab="quiz" role="tab"><span class="ei">✍️</span>문제 풀이</button>' +
-      '<button class="tab" data-tab="talk" role="tab"><span class="ei">🗣️</span>대화</button>' +
       '<button class="tab" data-tab="record" role="tab"><span class="ei">📈</span>기록</button>' +
     '</nav>' +
     '<section class="panel on" id="panel-read">' +
@@ -779,27 +640,6 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
       quizHtml +
       '<div class="finishslot"></div>' +
       '<div class="pfoot"><button class="reset" id="reset">오늘 기록 초기화</button></div>' +
-    '</section>' +
-    '<section class="panel" id="panel-talk">' +
-      '<div class="talkintro"><h3>🗣️ 오늘 기사로 말해 보기</h3>' +
-        '<p>질문을 듣고 30초 안에 영어로 답해 보세요. 막히면 모범 답변을 듣고 그대로 따라 말합니다(쉐도잉). 세 질문을 다 따라 말하면 오늘의 스피킹이 끝납니다.</p>' +
-        '<div class="talksteps"><span>1️⃣ 질문 듣기</span><span>2️⃣ 내 답 말하기</span><span>3️⃣ 모범 답변 쉐도잉</span></div>' +
-        '<p class="talkcount">따라 말하기 <b id="talkcount">0</b> / ' + TALK.length + ' · 내가 쓴 답변은 이 기기에만 저장돼요</p>' +
-      '</div>' +
-      '<div class="talkgrid">' + talkHtml + '</div>' +
-      '<div class="micbox">' +
-        '<div class="mictitle">🎤 내 발음 테스트 <span class="micbadge">실험적</span></div>' +
-        '<p class="mictip" id="mictip"></p>' +
-        '<div class="microw" id="microw" hidden>' +
-          '<select class="micsel" id="micq">' + TALK.map(function(t, i){
-            var s = t.q.length > 42 ? t.q.slice(0, 42) + '…' : t.q;
-            return '<option value="' + esc(t.id) + '">Q' + (i + 1) + '. ' + esc(s) + '</option>';
-          }).join('') + '</select>' +
-          '<button class="btn primary" type="button" id="micbtn">녹음 시작</button>' +
-        '</div>' +
-        '<p class="micout" id="micout" hidden></p>' +
-      '</div>' +
-      '<div class="ainote"><b>🤖 AI와 실시간 영어 대화 연습</b>이 노트를 지식창고 앱에서 열면 질문에 바로 답하며 AI와 말해 볼 수 있어요. 브라우저에서만 열었을 때는 위 질문을 듣고 30초씩 답해 보세요.</div>' +
     '</section>' +
     '<section class="panel" id="panel-record">' +
       '<div class="rankhero">' +
@@ -1239,196 +1079,6 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
   }
 
 
-  /* ---------------- talk: 토론 질문 · 쉬도잉 · 발음 테스트 ---------------- */
-  var talkDone = {};
-  TALK.forEach(function(t){ if (lsGet(P + 'talk.' + t.id)) talkDone[t.id] = 1; });
-
-  function talkOf(id){
-    for (var i = 0; i < TALK.length; i++) if (TALK[i].id === id) return TALK[i];
-    return null;
-  }
-
-  function playTalk(text){
-    if (!canPlay()) { voiceNote(); return; }
-    playingAll = false;
-    current = -1;
-    highlight(-1);
-    setPlayBtn();
-    speak(text, null);
-  }
-
-  function updateTalk(){
-    var n = 0;
-    TALK.forEach(function(t){
-      var on = !!talkDone[t.id];
-      if (on) n++;
-      var card = document.querySelector('.tq[data-tq="' + t.id + '"]');
-      if (!card) return;
-      card.classList.toggle('done', on);
-      var b = card.querySelector('[data-shadow]');
-      if (b) {
-        b.classList.toggle('on', on);
-        b.textContent = on ? '✅ 따라 말했어요' : '🎤 따라 말했어요';
-      }
-    });
-    var c = document.getElementById('talkcount');
-    if (c) c.textContent = n;
-  }
-
-  [].slice.call(document.querySelectorAll('[data-shadow]')).forEach(function(b){
-    var id = b.getAttribute('data-shadow');
-    b.addEventListener('click', function(){
-      if (talkDone[id]) { delete talkDone[id]; lsDel(P + 'talk.' + id); }
-      else { talkDone[id] = 1; lsSet(P + 'talk.' + id, '1'); }
-      updateTalk();
-    });
-  });
-
-  [].slice.call(document.querySelectorAll('[data-reveal]')).forEach(function(b){
-    var id = b.getAttribute('data-reveal');
-    b.addEventListener('click', function(){
-      var box = document.querySelector('.tans[data-ans="' + id + '"]');
-      if (!box) return;
-      box.hidden = !box.hidden;
-      b.textContent = box.hidden ? '모범 답변 보기' : '모범 답변 접기';
-    });
-  });
-
-  [].slice.call(document.querySelectorAll('[data-tspeak]')).forEach(function(b){
-    b.addEventListener('click', function(){
-      var t = talkOf(b.getAttribute('data-tspeak'));
-      if (t) playTalk(t.q);
-    });
-  });
-
-  [].slice.call(document.querySelectorAll('[data-aspeak]')).forEach(function(b){
-    b.addEventListener('click', function(){
-      var t = talkOf(b.getAttribute('data-aspeak'));
-      if (t) playTalk(t.answer);
-    });
-  });
-
-  [].slice.call(document.querySelectorAll('.tmy')).forEach(function(ta){
-    var id = ta.getAttribute('data-mine');
-    var saved = lsGet(P + 'mine.' + id);
-    if (saved) ta.value = saved;
-    var timer = null;
-    ta.addEventListener('input', function(){
-      var v = ta.value;
-      clearTimeout(timer);
-      timer = setTimeout(function(){
-        if (v.trim()) lsSet(P + 'mine.' + id, v);
-        else lsDel(P + 'mine.' + id);
-      }, 500);
-    });
-  });
-
-  (function micTest(){
-    var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-    var tip = document.getElementById('mictip');
-    var row = document.getElementById('microw');
-    var out = document.getElementById('micout');
-    var btn = document.getElementById('micbtn');
-    var sel = document.getElementById('micq');
-    if (!tip) return;
-    if (!SR) {
-      tip.textContent = '이 브라우저는 마이크 음성 인식을 지원하지 않아요. 위 🔊로 질문과 모범 답변을 듣고 직접 따라 말한 뒤 ‘따라 말했어요’를 눌러 주세요.';
-      return;
-    }
-    tip.textContent = '질문을 고르고 녹음하면, 영어로 말한 내용을 받아 적어 모범 답변의 핵심 단어와 얼마나 겹치는지 보여 드려요. 마이크 권한을 허용해 주세요.';
-    if (row) row.hidden = false;
-
-    var STOP = ['the','and','for','that','this','with','would','could','should','have','has','had','are','was','were','not','but','you','your','his','her','its','they','them','their','what','when','who','how','why','all','any','been','being','from','into','than','then','there','these','those','will','can','our','out','one','two','about','after','again','also','just','more','most','some','such','very','because','which','while','where'];
-    function words(s){
-      return String(s == null ? '' : s).toLowerCase()
-        .replace(/[^a-z' ]/g, ' ')
-        .split(/\s+/)
-        .filter(function(w){ return w && w.length > 2 && STOP.indexOf(w) === -1; });
-    }
-    function overlap(said, answer){
-      var want = [];
-      words(answer).forEach(function(w){ if (want.indexOf(w) === -1) want.push(w); });
-      if (!want.length) return null;
-      var got = words(said);
-      var missed = want.filter(function(w){ return got.indexOf(w) === -1; });
-      return { hit: want.length - missed.length, total: want.length, missed: missed };
-    }
-
-    var rec = null, text = '', listening = false;
-
-    function resetBtn(){
-      listening = false;
-      if (btn) { btn.disabled = false; btn.textContent = '녹음 시작'; }
-    }
-    function finish(){
-      resetBtn();
-      if (!out) return;
-      var said = text.trim();
-      out.hidden = false;
-      if (!said) {
-        out.className = 'micout';
-        out.textContent = '아무 말도 잡지 못했어요. 다시 한 번 천천히 말해 보세요.';
-        return;
-      }
-      var t = talkOf(sel && sel.value);
-      var s = t ? overlap(said, t.answer) : null;
-      out.className = 'micout heard';
-      if (s) {
-        out.innerHTML = '“' + esc(said) + '”<br><b>' + s.hit + '</b> / ' + s.total + '개 핵심 단어 인식' +
-          (s.missed.length ? ' · 빠진 표현: ' + esc(s.missed.slice(0, 3).join(', ')) : ' · 아주 좋아요!');
-      } else {
-        out.textContent = '“' + said + '”';
-      }
-    }
-
-    if (btn) btn.addEventListener('click', function(){
-      if (listening) { try { rec.stop(); } catch(e){} return; }
-      text = '';
-      if (out) { out.hidden = true; out.textContent = ''; }
-      try { rec = new SR(); } catch(e){
-        tip.textContent = '마이크 음성 인식을 시작하지 못했어요. 위 🔊로 듣고 따라 말한 뒤 체크해 주세요.';
-        return;
-      }
-      rec.lang = 'en-GB';
-      rec.interimResults = true;
-      rec.continuous = false;
-      rec.maxAlternatives = 1;
-      rec.onresult = function(e){
-        var s = '';
-        for (var i = 0; i < e.results.length; i++) s += e.results[i][0].transcript + ' ';
-        text = s;
-        if (out) {
-          out.hidden = false;
-          out.className = 'micout heard';
-          out.textContent = '듣는 중… ' + s.trim();
-        }
-      };
-      rec.onerror = function(e){
-        resetBtn();
-        if (!out) return;
-        out.hidden = false;
-        out.className = 'micout';
-        out.textContent = (e && e.error === 'not-allowed')
-          ? '마이크 권한이 거부됐어요. 브라우저 주소창의 사이트 설정에서 마이크를 허용하거나, 위 🔊로 듣고 따라 말한 뒤 체크해 주세요.'
-          : '음성 인식이 중단됐어요. 다시 시도하거나 위 🔊로 듣고 따라 말해 보세요.';
-      };
-      rec.onend = finish;
-      try { rec.start(); } catch(e){
-        resetBtn();
-        return;
-      }
-      listening = true;
-      if (btn) btn.textContent = '인식 중… (눌러서 멈춤)';
-    });
-  })();
-
-  var dockBtn = document.getElementById('docktalk');
-  if (dockBtn) dockBtn.addEventListener('click', function(){
-    var t = document.querySelector('.tab[data-tab="talk"]');
-    if (t) t.click();
-    if (window.scrollTo) window.scrollTo({ top: 0, behavior: 'smooth' });
-  });
-
   /* ---------------- quiz: OX 즉시 채점 + 서술식 자기 채점 ---------------- */
   function setQState(id, st){
     quizState[id] = st;
@@ -1454,11 +1104,17 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
           else if (chosen) b.classList.add(chosen === mine ? 'wrong' : 'dim');
           b.disabled = true;
         });
-        el.classList.add(st === 'ok' ? 'ok' : 'reveal');
-        stateEl.textContent = st === 'ok' ? '정답' : '정답 확인';
-        fbEl.className = 'fb ' + (st === 'ok' ? 'good' : 'bad');
+        var good = (st === 'ok');
+        el.classList.add(good ? 'ok' : 'reveal');
+        stateEl.textContent = good ? '정답' : '오답';
+        fbEl.className = 'fb ' + (good ? 'good' : 'bad');
         fbEl.hidden = false;
-        fbEl.innerHTML = (st === 'ok' ? '<b>정답! 🎉</b> ' : '<b>정답은 ' + esc(q.answer) + '</b> — ') + esc(q.expl);
+        var verdict = good
+          ? '⭕ 정답이에요! (' + esc(q.answer) + ')'
+          : '❌ 아쉬워요! 정답은 ' + esc(q.answer) + '예요';
+        fbEl.innerHTML = '<b class="fbv">' + verdict + '</b>' +
+          (q.statementKo ? '<p class="fbr"><span class="fblab">한국어 해석</span>' + esc(q.statementKo) + '</p>' : '') +
+          (q.expl ? '<p class="fbr"><span class="fblab">이유 · 해설</span>' + esc(q.expl) + '</p>' : '');
       }
       if (st) paintOx(null);
       oxBtns.forEach(function(b){
@@ -1895,7 +1551,6 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
   setPlayBtn();
   voiceNote();
   updateVocab();
-  updateTalk();
   renderRecord();
   renderFinish();
   var savedTab = ssGet('tk.tab');
