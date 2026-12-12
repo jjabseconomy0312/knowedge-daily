@@ -1827,8 +1827,7 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
 
   function dayActive(k){
     var r = DAYS[k];
-    if (r && r.pct > 0) return true;
-    return toNum(lsGet('tk.mission.day.' + k)) > 0;
+    return !!(r && r.pct > 0);
   }
   function streakInfo(){
     var today = dayKeyOffset(0);
@@ -1841,15 +1840,9 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
   }
 
   function studyDayCount(){
-    var seen = {};
-    Object.keys(DAYS).forEach(function(k){ if (DAYS[k] && DAYS[k].pct > 0) seen[k] = 1; });
-    try {
-      for (var i = 0; i < localStorage.length; i++) {
-        var mk = localStorage.key(i);
-        if (mk && mk.indexOf('tk.mission.day.') === 0 && toNum(localStorage.getItem(mk)) > 0) seen[mk.slice(16)] = 1;
-      }
-    } catch(e){}
-    return Object.keys(seen).length;
+    var n = 0;
+    Object.keys(DAYS).forEach(function(k){ if (DAYS[k] && DAYS[k].pct > 0) n++; });
+    return n;
   }
 
   function renderRecord(){
@@ -1929,13 +1922,13 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
       var box = el('div', 'finish');
       if (f.pct >= 100) {
         box.appendChild(el('div', 'finishico', '🏅'));
-        box.appendChild(el('h3', 'finishtitle', '오늘 호 완주 인증'));
+        box.appendChild(el('h3', 'finishtitle', IS_TODAY ? '오늘 호 완주 인증' : '이 호 완주 인증'));
         box.appendChild(el('p', 'finishsub', ISSUE.label + ' · 문제 ' + f.ok + '/' + f.qTotal + '점 · 연속 ' + s.n + '일'));
         box.appendChild(el('p', 'certline', '듣기 ' + flat.length + '문장 · 단어 ' + D.vocab.length + '개 · 문제 ' + f.qTotal + '문항을 모두 마쳤어요.'));
         box.appendChild(el('p', 'certdate', '완주 ' + new Date().toLocaleDateString('ko-KR', { year: 'numeric', month: 'long', day: 'numeric' }) + ' · 이 기기에만 저장된 기록'));
       } else {
         box.appendChild(el('div', 'finishico', '🏁'));
-        box.appendChild(el('h3', 'finishtitle', '오늘 학습 완수'));
+        box.appendChild(el('h3', 'finishtitle', IS_TODAY ? '오늘 학습 완수' : '이 호 학습 진행'));
         box.appendChild(el('p', 'finishsub', '지금 ' + f.pct + '% · 남은 항목 ' + leftText(f) + ' — 끝까지 마치면 완주 인증이 이 기기에 남습니다.'));
         var tr = el('div', 'track');
         var fl = el('div', 'fill');
