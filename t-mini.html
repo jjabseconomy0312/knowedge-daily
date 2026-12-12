@@ -596,6 +596,11 @@
 <script>
 /* 점검용 가짜 백엔드 — 실제 서비스에는 들어가지 않는다 */
 (function(){
+  window.__errs = [];
+  window.addEventListener('error', function(e){ window.__errs.push('error: ' + (e.message || e.type)); });
+  window.addEventListener('unhandledrejection', function(e){
+    var r = e.reason; window.__errs.push('rejection: ' + ((r && r.message) || String(r)));
+  });
   var ADMIN = {
     ok: true, today: '2026-12-12',
     summary: {days_completed: 4, days_studied: 5, streak: 5, streak_start: '2026-12-08',
