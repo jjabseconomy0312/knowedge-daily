@@ -608,7 +608,7 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
       if (m.at < pos) return;
       html += esc(en.slice(pos, m.at)) + '<span class="nw">' + esc(m.word) + '<i>*</i></span>';
       pos = m.end;
-      if (m.ko) foot.push('<b>* ' + esc(m.word) + '</b> ' + esc(m.ko));
+      if (m.ko) foot.push('<b>* ' + esc(m.word) + ':</b> ' + esc(m.ko));
     });
     html += esc(en.slice(pos));
     if (foot.length) html += '<span class="snote">' + foot.join('<span class="sep">·</span>') + '</span>';
