@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="light dark">
 <meta name="theme-color" content="#1b263b">
-<meta name="description" content="매일 아침 8시, The Knowledge 한 호를 원문·단어·빈칸·스피킹으로 5분씩 공부하는 지식창고.">
+<meta name="description" content="매일 아침 8시, The Knowledge 한 호를 듣기·원문·단어·문제 풀이로 함께 공부하는 지식창고.">
 <title>지식창고</title>
 <link rel="manifest" href="manifest.json">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
@@ -217,6 +217,111 @@
   .chip:active{background:var(--accentbg);border-color:var(--accentline)}
   .q.ok .chip,.q.reveal .chip{opacity:.4}
   .fb b{font-weight:900}
+
+
+  /* ---------- stage (1단계 듣기) ---------- */
+  .stage{margin-top:12px;background:linear-gradient(180deg,var(--card),var(--accentbg));border:1px solid var(--accentline);border-radius:var(--r);padding:15px 15px 13px;box-shadow:var(--sh)}
+  .stagehead{display:flex;align-items:center;gap:8px}
+  .stagenum{font-family:Georgia,serif;font-size:9.5px;font-weight:700;letter-spacing:.12em;color:var(--accent);background:var(--card);border:1px solid var(--accentline);border-radius:6px;padding:2px 6px}
+  .stagek{font-size:14.5px;font-weight:900;letter-spacing:-.03em}
+  .stagedesc{margin:7px 0 0;font-size:12.5px;line-height:1.6;color:var(--ink2)}
+  .stagedesc b{color:var(--ink)}
+  .stageplay{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;margin:11px 0 0;border:0;font-family:inherit;cursor:pointer;
+    background:var(--navy);color:var(--bg);font-weight:900;font-size:15.5px;letter-spacing:-.02em;padding:15px 14px;border-radius:13px;box-shadow:0 8px 20px -14px rgba(0,0,0,.6)}
+  @media (prefers-color-scheme:dark){ .stageplay{color:#0e0f12} }
+  .stageplay[disabled]{opacity:.6}
+  .stagerow{display:flex;gap:7px;align-items:center;flex-wrap:wrap;margin-top:9px}
+  .stagerow .seg{background:var(--card)}
+  .stage .voicenote{display:block;margin-top:8px}
+  .stagebtn{display:flex;align-items:center;justify-content:center;gap:7px;width:100%;margin-top:10px;border:1px solid var(--accentline);background:var(--card);
+    color:var(--ink);font-family:inherit;font-size:13.5px;font-weight:800;padding:12px 14px;border-radius:12px;cursor:pointer;letter-spacing:-.02em}
+  .stagebtn:active{transform:scale(.99)}
+
+  /* ---------- mission (1,000원 적립) ---------- */
+  .mission{margin-top:12px;background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:14px 15px 13px;box-shadow:var(--sh)}
+  .mhead{display:flex;align-items:baseline;gap:8px}
+  .mk{font-size:13.5px;font-weight:900;letter-spacing:-.02em}
+  .mbal{margin-left:auto;font-family:Georgia,serif;font-size:15.5px;font-weight:700;color:var(--accent);font-variant-numeric:tabular-nums;white-space:nowrap}
+  .mtrack{height:10px;border-radius:999px;background:var(--line2);overflow:hidden;margin-top:9px}
+  .mfill{height:100%;width:0%;border-radius:999px;background:linear-gradient(90deg,#dfa42a,#f2ca63);transition:width .45s cubic-bezier(.2,.7,.2,1)}
+  .msub{margin:8px 0 0;font-size:12px;line-height:1.5;color:var(--muted)}
+  .mtasks{display:flex;gap:6px;flex-wrap:wrap;margin-top:9px}
+  .mtask{font-size:11px;font-weight:800;color:var(--muted);background:var(--card2);border:1px solid var(--line);border-radius:999px;padding:3px 9px}
+  .mtask.on{color:var(--ok);background:var(--okbg);border-color:var(--ok)}
+  .mbtn{display:flex;align-items:center;justify-content:center;gap:7px;width:100%;margin-top:10px;border:1px solid var(--line);background:var(--card2);color:var(--muted);
+    font-family:inherit;font-size:13.5px;font-weight:900;padding:12px 14px;border-radius:12px;cursor:default;letter-spacing:-.02em}
+  .mbtn.ready{background:var(--ok);border-color:var(--ok);color:#fff;cursor:pointer}
+  .mbtn.done{background:var(--okbg);border-color:var(--ok);color:var(--ok)}
+  .coupon{margin-top:10px;padding:12px;border-radius:12px;background:var(--accentbg);border:1px solid var(--accentline);text-align:center}
+  .coupon b{display:block;font-size:13px;font-weight:900;color:var(--accent);line-height:1.4}
+  .coupon p{margin:5px 0 0;font-size:11.5px;line-height:1.55;color:var(--ink2)}
+  .couponbtn{display:inline-flex;align-items:center;justify-content:center;gap:6px;margin:9px 3px 0;text-decoration:none;border:0;background:var(--navy);color:var(--bg);
+    font-family:inherit;font-size:12.5px;font-weight:900;padding:10px 14px;border-radius:11px;cursor:pointer;letter-spacing:-.02em}
+  @media (prefers-color-scheme:dark){ .couponbtn{color:#0e0f12} }
+  .couponbtn.promptlink{background:var(--card);color:var(--accent);border:1px solid var(--accentline)}
+  .couponticket{margin:9px 0 0;font-size:11.5px;font-weight:800;color:var(--ok);text-align:center}
+
+  /* ---------- vocab level badge ---------- */
+  .vlevel{font-size:9.5px;font-weight:900;letter-spacing:.06em;color:var(--ok);background:var(--okbg);border:1px solid var(--ok);border-radius:5px;padding:1px 5px;align-self:center}
+
+  /* ---------- quiz: OX + 서술식 ---------- */
+  .parthead{display:flex;align-items:center;gap:7px;flex-wrap:wrap;margin:16px 0 9px;font-size:13.5px;font-weight:900;letter-spacing:-.03em}
+  .parthead span{font-family:Georgia,serif;font-size:9.5px;font-weight:700;letter-spacing:.12em;color:var(--accent);background:var(--accentbg);border:1px solid var(--accentline);border-radius:6px;padding:2px 6px}
+  .parthead small{margin-left:auto;font-size:11px;font-weight:700;color:var(--muted)}
+  .q .qhead{display:flex;align-items:center;gap:7px;justify-content:flex-start;margin-bottom:8px}
+  .qtype{font-size:9.5px;font-weight:900;letter-spacing:.06em;color:var(--muted);background:var(--card2);border:1px solid var(--line);border-radius:5px;padding:1px 5px}
+  .q .qstate{margin-left:auto}
+  .q.ok .qstate{color:var(--ok)}
+  .q.reveal .qstate{color:var(--warn)}
+  .qstmt{font-family:Georgia,"Iowan Old Style","Times New Roman",serif;font-size:16px;line-height:1.6;margin:0;color:var(--ink)}
+  .qstmtko{margin:6px 0 0;font-size:12.5px;line-height:1.6;color:var(--muted);padding-left:9px;border-left:2px solid var(--line2)}
+  .oxrow{display:flex;gap:10px;margin-top:12px}
+  .oxbtn{flex:1 1 0;border:1.5px solid var(--line);background:var(--card2);color:var(--ink);font-family:Georgia,serif;font-size:24px;font-weight:700;line-height:1;
+    padding:13px 0;border-radius:13px;cursor:pointer;transition:transform .1s,background .15s,color .15s,border-color .15s}
+  .oxbtn:active{transform:scale(.97)}
+  .oxbtn.right{background:var(--ok);border-color:var(--ok);color:#fff}
+  .oxbtn.wrong{background:var(--bad);border-color:var(--bad);color:#fff}
+  .oxbtn.dim{opacity:.4}
+  .oxin{display:block;width:100%;margin-top:12px;min-height:60px;resize:vertical;font-family:inherit;font-size:15px;line-height:1.5;
+    padding:11px 12px;border-radius:11px;border:1.5px solid var(--line);background:var(--card2);color:var(--ink);outline:none}
+  .oxin:focus{border-color:var(--accent)}
+  .qact{display:flex;gap:8px;flex-wrap:wrap;margin-top:9px}
+  .model{margin-top:11px;padding:11px 12px;border-radius:11px;background:var(--card2);border:1px solid var(--line)}
+  .model h4{margin:0 0 5px;font-size:9.5px;font-weight:900;letter-spacing:.12em;color:var(--accent)}
+  .model p{margin:0;font-family:Georgia,"Times New Roman",serif;font-size:14.5px;line-height:1.55;color:var(--ink)}
+  .model p + p{margin-top:6px;font-family:Pretendard,sans-serif;font-size:12.5px;line-height:1.6;color:var(--muted)}
+  .selfcheck{display:flex;gap:8px;margin-top:10px}
+  .selfcheck button{flex:1 1 0;border:1.5px solid var(--line);background:var(--card);color:var(--ink2);font-family:inherit;font-size:12.5px;font-weight:800;
+    padding:10px 6px;border-radius:11px;cursor:pointer;letter-spacing:-.02em}
+  .selfcheck button:active{transform:scale(.98)}
+  .selfcheck button.on{background:var(--ok);border-color:var(--ok);color:#fff}
+  .selfcheck button.on.again{background:var(--warn);border-color:var(--warn);color:#fff}
+  .selfcheck button[data-self="again"].on{background:var(--warn);border-color:var(--warn);color:#fff}
+  @media (max-width:420px){ .tab{font-size:10px;letter-spacing:-.06em;padding:10px 2px} }
+
+
+  /* ---------- mission calendar ---------- */
+  .calendar{margin-top:12px;background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:14px 14px 12px;box-shadow:var(--sh)}
+  .chead{display:flex;align-items:center;gap:6px}
+  .ck{font-size:13.5px;font-weight:900;letter-spacing:-.02em}
+  .cmonth{margin-left:auto;font-family:Georgia,serif;font-size:13px;font-weight:700;color:var(--ink2);font-variant-numeric:tabular-nums;white-space:nowrap}
+  .cnav{border:1px solid var(--line);background:var(--card2);color:var(--ink2);width:27px;height:27px;border-radius:9px;font-size:15px;line-height:1;cursor:pointer;padding:0;flex:0 0 auto}
+  .cnav:active{transform:scale(.94)}
+  .cnav[disabled]{opacity:.35;cursor:default}
+  .cdow{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin-top:11px}
+  .cdow span{text-align:center;font-size:10px;font-weight:800;color:var(--muted)}
+  .cdow span:first-child{color:var(--bad)}
+  .cgrid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin-top:4px}
+  .cday{position:relative;aspect-ratio:1/1;border-radius:10px;background:var(--card2);border:1px solid transparent;
+    display:flex;align-items:center;justify-content:center;font-family:Georgia,serif;font-size:12.5px;font-weight:700;color:var(--ink2);font-variant-numeric:tabular-nums}
+  .cday.pad{background:transparent}
+  .cday.today{box-shadow:inset 0 0 0 1.5px var(--navy)}
+  .cday.win{background:var(--accentbg);border-color:var(--accentline);color:var(--accent)}
+  .cday.win .num{position:absolute;top:2px;left:0;right:0;text-align:center;font-size:9px;color:var(--accent);opacity:.75}
+  .cday .stamp{font-size:16px;line-height:1}
+  .csub{margin:10px 0 0;font-size:11.5px;line-height:1.5;color:var(--muted);text-align:center}
+  .cdow,.cgrid{max-width:440px;margin-left:auto;margin-right:auto}
+  @media (min-width:900px){ .stage,.mission,.calendar{max-width:760px} }
 
   /* ---------- talk: 대화 연습 ---------- */
   .talkintro{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:14px 15px;margin:2px 0 12px;box-shadow:var(--sh)}
@@ -494,7 +599,7 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
       '<div class="vtop">' +
         '<div class="wrow"><span class="word">' + esc(v.word) + '</span>' +
           '<button class="wspk" type="button" data-word="' + esc(v.id) + '" aria-label="단어 발음 듣기">🔊</button>' +
-          '<span class="ipa">' + esc(v.ipa) + '</span>' +
+          '<span class="ipa">' + esc(v.ipa) + '</span>' + (v.easy ? '<span class="vlevel">기초</span>' : '') +
           '<button class="vstate" data-check="' + esc(v.id) + '" aria-pressed="false" aria-label="암기 상태 바꾸기">' +
             '<span class="vico">⭕</span><span class="vtxt">아직 안 외움</span></button></div>' +
         '<div class="pos"><i>' + esc(v.pos) + '</i> · ' + esc(v.ko) + '</div>' +
@@ -507,30 +612,42 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
     '</article>';
   }).join('');
 
-  var quizHtml = D.quiz.map(function(q, i){
-    var pool = D.quiz.map(function(x){ return x.answer; }).concat(['vocational', 'obsession', 'unmissable', 'accommodate', 'dismantle']);
-    var opts = [q.answer];
-    var j = i;
-    while (opts.length < 5 && j < i + pool.length * 2) {
-      var cand = pool[j % pool.length];
-      if (opts.indexOf(cand) === -1) opts.push(cand);
-      j++;
-    }
-    var rot = (i * 2 + 2) % opts.length;
-    opts = opts.slice(rot).concat(opts.slice(0, rot));
-    var chips = opts.map(function(o){
-      return '<button class="chip" data-opt="' + esc(o) + '">' + esc(o) + '</button>';
-    }).join('');
-    return '<article class="q" data-q="' + esc(q.id) + '">' +
-      '<div class="qhead"><span class="qnum">Q' + (i + 1) + '</span><span class="qstate"></span></div>' +
-      '<p class="qtext">' + esc(q.before) + '<span class="blank">______</span>' + esc(q.after) + '</p>' +
-      '<div class="qrow"><input class="qin" type="text" placeholder="영어 단어·표현 입력" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false">' +
-        '<button class="btn primary check">채점</button></div>' +
-      '<div class="bank">' + chips + '</div>' +
-      '<div class="qfoot"><button class="linkbtn hintbtn">힌트 보기</button><button class="linkbtn showbtn">정답 보기</button></div>' +
-      '<p class="hint" hidden></p><p class="fb" hidden></p>' +
+  /* ---------------- quiz: 객관식 OX 3 + 간단 서술식 5 ---------------- */
+  var QUIZ = D.quiz || [];
+  var OXQ = QUIZ.filter(function(q){ return q.type === 'ox'; });
+  var SHQ = QUIZ.filter(function(q){ return q.type !== 'ox'; });
+  var QNO = {};
+  QUIZ.forEach(function(q, i){ QNO[q.id] = i + 1; });
+
+  function oxHtml(q){
+    return '<article class="q ox" data-q="' + esc(q.id) + '">' +
+      '<div class="qhead"><span class="qnum">Q' + QNO[q.id] + '</span><span class="qtype">OX</span><span class="qstate"></span></div>' +
+      '<p class="qstmt">' + esc(q.statement) + '</p>' +
+      (q.statementKo ? '<p class="qstmtko">' + esc(q.statementKo) + '</p>' : '') +
+      '<div class="oxrow"><button class="oxbtn" type="button" data-ox="O" aria-label="O, 맞아요">O</button>' +
+        '<button class="oxbtn" type="button" data-ox="X" aria-label="X, 틀려요">X</button></div>' +
+      '<p class="fb" hidden></p>' +
     '</article>';
-  }).join('');
+  }
+
+  function shortHtml(q){
+    var qs = q.question || ((q.before || '') + ' ____ ' + (q.after || ''));
+    return '<article class="q sh" data-q="' + esc(q.id) + '">' +
+      '<div class="qhead"><span class="qnum">Q' + QNO[q.id] + '</span><span class="qtype">서술</span><span class="qstate"></span></div>' +
+      '<p class="qstmt">' + esc(qs) + '</p>' +
+      (q.questionKo ? '<p class="qstmtko">' + esc(q.questionKo) + '</p>' : '') +
+      '<textarea class="oxin" rows="2" placeholder="한 줄로 답을 적어 보세요 (영어·한국어 다 좋아요)" autocomplete="off"></textarea>' +
+      '<div class="qact"><button class="btn primary reveal" type="button">정답·해설 보기</button></div>' +
+      '<div class="model" hidden><h4>MODEL ANSWER · 모범 답안</h4><p>' + esc(q.modelAnswer || '') + '</p>' +
+        (q.modelAnswerKo ? '<p>' + esc(q.modelAnswerKo) + '</p>' : '') + '</div>' +
+      '<div class="selfcheck" hidden><button type="button" data-self="ok">⭕ 맞았어요</button><button type="button" data-self="again">🔁 다시 볼래요</button></div>' +
+      '<p class="fb" hidden></p>' +
+    '</article>';
+  }
+
+  var quizHtml =
+    (OXQ.length ? '<div class="parthead"><span>PART 1</span>객관식 OX ' + OXQ.length + '문제<small>O / X를 누르면 바로 채점</small></div>' + OXQ.map(oxHtml).join('') : '') +
+    (SHQ.length ? '<div class="parthead"><span>PART 2</span>간단 서술식 ' + SHQ.length + '문제<small>한 줄로 답하고 정답과 비교</small></div>' + SHQ.map(shortHtml).join('') : '');
 
   /* ---- 대화 연습 데이터 (없는 호는 기본 질문으로) ---- */
   var FALLBACK_TALK = [
@@ -584,19 +701,7 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
     '</article>';
   }).join('');
 
-  var briefHtml = '';
-  if (ISSUE.brief && ISSUE.brief.points && ISSUE.brief.points.length) {
-    var bq = ISSUE.brief.quote;
-    briefHtml = '<section class="brief">' +
-      '<div class="briefhead"><span class="briefk">오늘의 5분 핵심 브리핑</span>' +
-        '<span class="brieftime">⏱ ' + esc(ISSUE.brief.read || '5분') + '</span></div>' +
-      (ISSUE.summary ? '<p class="brieflede">' + esc(ISSUE.summary) + '</p>' : '') +
-      '<ul class="brieflist">' + ISSUE.brief.points.map(function(p){
-        return '<li><b>' + esc(p.label || '핵심') + '</b><span>' + esc(p.text || '') + '</span></li>';
-      }).join('') + '</ul>' +
-      (bq && bq.en ? '<p class="briefquote">“' + esc(bq.en) + '”' + (bq.ko ? '<span>' + esc(bq.ko) + '</span>' : '') + '</p>' : '') +
-    '</section>';
-  }
+  /* 사용자 요청: ‘오늘의 5분 핵심 브리핑’ 섹션은 화면에서 그리지 않는다. */
 
   app.innerHTML =
     '<header class="hero">' +
@@ -610,36 +715,49 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
       (ISSUE.tags && ISSUE.tags.length ? '<div class="tags">' + ISSUE.tags.map(function(t){
         return '<span class="tagchip">' + esc(t.emoji || '') + ' ' + esc(t.label || '') + '</span>';
       }).join('') + '</div>' : '') +
-      (ISSUE.summary && !(ISSUE.brief && ISSUE.brief.points) ? '<p class="onesum">' + esc(ISSUE.summary) + '</p>' : '') +
+      (ISSUE.summary ? '<p class="onesum">' + esc(ISSUE.summary) + '</p>' : '') +
       '<div class="herometa"><a class="src" href="' + esc(ISSUE.url) + '">원문 보기 ↗</a>' +
         '<span class="srctext">' + esc(ISSUE.source) + '</span></div>' +
     '</header>' +
-    briefHtml +
-    '<section class="prog">' +
-      '<div class="proghead"><span class="lab">오늘 학습 진도</span><span class="pct" id="pctv">0%</span></div>' +
-      '<div class="track"><div class="fill" id="fill"></div></div>' +
-      '<div class="legend"><span>🎧 듣기 <b id="lg-h">0</b>/' + flat.length + '</span>' +
-        '<span>💡 단어 <b id="lg-v">0</b>/' + D.vocab.length + '</span>' +
-        '<span>✍️ 빈칸 <b id="lg-q">0</b>/' + D.quiz.length + '</span></div>' +
+    '<section class="stage">' +
+      '<div class="stagehead"><span class="stagenum">STEP 1</span><span class="stagek">🎧 먼저 듣기</span></div>' +
+      '<p class="stagedesc">글을 보기 전에 먼저 귀로 들어 보세요. 다 듣고 나서 <b>2단계</b>에서 본문을 읽으면 훨씬 잘 기억에 남아요.</p>' +
+      '<button class="stageplay" id="stageplay" type="button">▶ 전체 듣기</button>' +
+      '<div class="stagerow">' +
+        '<div class="seg" id="accentseg" aria-label="발음 선택"><button type="button" data-accent="en-GB" class="on">🇬🇧 영국</button><button type="button" data-accent="en-US">🇺🇸 미국</button></div>' +
+        '<div class="seg" id="rateseg"><button data-rate="0.8">0.8x</button><button data-rate="1" class="on">1.0x</button><button data-rate="1.2">1.2x</button></div>' +
+        '<button class="btn ghost" id="stopall" type="button">■ 정지</button>' +
+      '</div>' +
+      '<span class="voicenote" id="voicenote"></span>' +
+      '<button class="stagebtn" id="stagenext" type="button">📖 2단계 · 본문 읽기 →</button>' +
+    '</section>' +
+    '<section class="mission">' +
+      '<div class="mhead"><span class="mk">🪙 미션 적립금</span><span class="mbal" id="mbal">0원 / 5,000원</span></div>' +
+      '<div class="mtrack"><div class="mfill" id="mfill"></div></div>' +
+      '<p class="msub" id="msub">편의점 쿠폰까지 5,000원 남았어요.</p>' +
+      '<div class="mtasks" id="mtasks"></div>' +
+      '<p class="msub" id="mstudy"></p>' +
+      '<button class="mbtn" id="mbtn" type="button" disabled>🎯 오늘 미션을 모두 끝내면 1,000원!</button>' +
+      '<div id="couponbox"></div>' +
+    '</section>' +
+    '<section class="calendar">' +
+      '<div class="chead"><span class="ck">📅 미션 달력</span>' +
+        '<span class="cmonth" id="cmonth"></span>' +
+        '<button class="cnav" id="cprev" type="button" aria-label="이전 달">‹</button>' +
+        '<button class="cnav" id="cnext" type="button" aria-label="다음 달">›</button></div>' +
+      '<div class="cdow"><span>일</span><span>월</span><span>화</span><span>수</span><span>목</span><span>금</span><span>토</span></div>' +
+      '<div class="cgrid" id="cgrid"></div>' +
+      '<p class="csub" id="csub"></p>' +
     '</section>' +
     '<nav class="tabs" role="tablist">' +
       '<button class="tab on" data-tab="read" role="tab"><span class="ei">📖</span>원문</button>' +
       '<button class="tab" data-tab="vocab" role="tab"><span class="ei">💡</span>단어</button><button class="tab" data-tab="wordbook" role="tab"><span class="ei">📚</span>단어장</button>' +
-      '<button class="tab" data-tab="quiz" role="tab"><span class="ei">✍️</span>빈칸</button>' +
+      '<button class="tab" data-tab="quiz" role="tab"><span class="ei">✍️</span>문제 풀이</button>' +
       '<button class="tab" data-tab="talk" role="tab"><span class="ei">🗣️</span>대화</button>' +
       '<button class="tab" data-tab="record" role="tab"><span class="ei">📈</span>기록</button>' +
     '</nav>' +
     '<section class="panel on" id="panel-read">' +
-      '<div class="toolbar">' +
-        '<div class="seg" id="viewseg"><button data-view="ko" class="on">🇰🇷 한국어 브리핑</button><button data-view="both">🔀 한영 대조</button><button data-view="en">🇬🇧 원문만</button></div>' +
-        '<div class="seg" id="rateseg"><button data-rate="0.8">0.8x</button><button data-rate="1" class="on">1.0x</button><button data-rate="1.2">1.2x</button></div>' +
-      '</div>' +
-      '<div class="playbar">' +
-        '<button class="btn primary" id="playall">▶ 전체 듣기</button>' +
-        '<button class="btn ghost" id="stopall">■ 정지</button>' +
-        '<div class="seg" id="accentseg" aria-label="발음 선택"><button type="button" data-accent="en-GB" class="on">🇬🇧 영국</button><button type="button" data-accent="en-US">🇺🇸 미국</button></div>' +
-        '<span class="voicenote" id="voicenote"></span>' +
-      '</div>' +
+      '<div class="toolbar"><div class="seg" id="viewseg"><button data-view="en">🇬🇧 원문만</button><button data-view="both">🔀 한영 대조</button><button data-view="ko">🇰🇷 한국어 해설</button></div></div>' +
       readHtml +
       '<div class="pfoot"><small>문장을 누르면 그 문장만 들려줍니다.<br>British English 음성을 먼저 찾고, 없으면 다른 영어 음성으로 재생합니다.</small></div>' +
     '</section>' +
@@ -667,8 +785,7 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
       '<div id="wblist"></div>' +
     '</section>' +
     '<section class="panel" id="panel-quiz">' +
-      '<div class="toolbar" style="margin:2px 0 10px"><div class="seg" id="modeseg"><button data-mode="type" class="on">직접 입력</button><button data-mode="pick">보기에서 고르기</button></div></div>' +
-      '<div class="scorebar"><span>지금까지 정답</span><span><b id="scorev">0</b> / ' + D.quiz.length + '</span></div>' +
+      '<div class="scorebar"><span>지금까지 정답</span><span><b id="scorev">0</b> / ' + QUIZ.length + '</span></div>' +
       quizHtml +
       '<div class="finishslot"></div>' +
       '<div class="pfoot"><button class="reset" id="reset">오늘 기록 초기화</button></div>' +
@@ -703,7 +820,7 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
         '<div class="stat"><div class="slab">연속 학습</div><div class="sval" id="st-streak">0일</div><div class="ssub" id="st-streaksub">오늘 들으면 1일</div></div>' +
         '<div class="stat"><div class="slab">누적 학습일</div><div class="sval" id="st-days">0일</div><div class="ssub">한 문장이라도 들은 날</div></div>' +
         '<div class="stat"><div class="slab">오늘 진도</div><div class="sval" id="st-pct">0%</div><div class="ssub" id="st-left">남은 항목 —</div></div>' +
-        '<div class="stat"><div class="slab">빈칸 정답</div><div class="sval" id="st-ok">0/' + D.quiz.length + '</div><div class="ssub">오늘 호 · ' + D.quiz.length + '문항</div></div>' +
+        '<div class="stat"><div class="slab">문제 정답</div><div class="sval" id="st-ok">0/' + D.quiz.length + '</div><div class="ssub">오늘 호 · ' + D.quiz.length + '문항</div></div>' +
       '</div>' +
       '<div class="week" id="weekstrip"></div>' +
       '<div class="rankcard"><div class="rhead"><h3>최근 학습일</h3><span class="rsub" id="week-sub"></span></div><div id="day-list" class="rlist"></div></div>' +
@@ -712,29 +829,30 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
     '</section>';
 
   /* ---------------- progress ---------------- */
-  var fillEl = document.getElementById('fill');
-  var pctEl = document.getElementById('pctv');
-  var lgH = document.getElementById('lg-h'), lgV = document.getElementById('lg-v'), lgQ = document.getElementById('lg-q');
   var scoreEl = document.getElementById('scorev');
+  var msEl = document.getElementById('mstudy');
 
   function updateProgress(){
     var h = Object.keys(heard).length;
     var v = Object.keys(checkedV).length;
     var qDone = 0, qOk = 0;
-    D.quiz.forEach(function(q){
+    QUIZ.forEach(function(q){
       var st = quizState[q.id];
       if (st) qDone++;
       if (st === 'ok') qOk++;
     });
-    var total = flat.length + D.vocab.length + D.quiz.length;
+    var total = flat.length + D.vocab.length + QUIZ.length;
     var done = h + v + qDone;
     var pct = total ? Math.round(done / total * 100) : 0;
-    if (fillEl) fillEl.style.width = pct + '%';
-    if (pctEl) pctEl.textContent = pct + '%';
-    if (lgH) lgH.textContent = h;
-    if (lgV) lgV.textContent = v;
-    if (lgQ) lgQ.textContent = qDone;
     if (scoreEl) scoreEl.textContent = qOk;
+    if (msEl) {
+      var left = [];
+      if (h < flat.length) left.push('듣기 ' + (flat.length - h) + '문장');
+      if (v < D.vocab.length) left.push('단어 ' + (D.vocab.length - v) + '개');
+      if (qDone < QUIZ.length) left.push('문제 ' + (QUIZ.length - qDone) + '문항');
+      msEl.textContent = pct >= 100 ? '오늘 학습 100% · 완주! 🏁' : ('오늘 학습 ' + pct + '% · 남은 것: ' + (left.join(' · ') || '없음'));
+    }
+    renderMission();
     saveToday();
     renderFinish();
   }
@@ -769,25 +887,8 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
     });
   });
   var savedView = ssGet('tk.view3');
-  if (savedView !== 'ko' && savedView !== 'both' && savedView !== 'en') savedView = 'ko';
+  if (savedView !== 'ko' && savedView !== 'both' && savedView !== 'en') savedView = 'both';
   applyView(savedView);
-
-  /* ---------------- quiz mode: 입력 / 보기 ---------------- */
-  var modeBtns = [].slice.call(document.querySelectorAll('#modeseg button'));
-  modeBtns.forEach(function(b){
-    b.addEventListener('click', function(){
-      modeBtns.forEach(function(x){ x.classList.remove('on'); });
-      b.classList.add('on');
-      var m = b.getAttribute('data-mode');
-      document.body.classList.toggle('bankmode', m === 'pick');
-      ssSet('tk.qmode', m);
-    });
-  });
-  if (ssGet('tk.qmode') === 'pick') {
-    modeBtns.forEach(function(x){
-      if (x.getAttribute('data-mode') === 'pick') x.click();
-    });
-  }
 
   /* ---------------- voice: 브라우저 내장 음성 (en-GB 우선, 안드로이드 안정화) ---------------- */
   var synth = window.speechSynthesis;
@@ -797,7 +898,7 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
   var gen = 0;
   var playingAll = false;
   var current = -1;
-  var playBtn = document.getElementById('playall');
+  var playBtn = document.getElementById('stageplay');
   var stopBtn = document.getElementById('stopall');
   var noteEl = document.getElementById('voicenote');
   var liveUtt = [];
@@ -1527,102 +1628,95 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
     if (window.scrollTo) window.scrollTo({ top: 0, behavior: 'smooth' });
   });
 
-  /* ---------------- quiz ---------------- */
-  function norm(s){
-    return String(s == null ? '' : s).toLowerCase()
-      .replace(/[\u2018\u2019]/g, "'")
-      .replace(/[^a-z' ]/g, ' ')
-      .replace(/\s+/g, ' ')
-      .trim();
+  /* ---------------- quiz: OX 즉시 채점 + 서술식 자기 채점 ---------------- */
+  function setQState(id, st){
+    quizState[id] = st;
+    lsSet(P + 'q.' + id, st);
+    updateProgress();
   }
 
-  D.quiz.forEach(function(q){
+  QUIZ.forEach(function(q){
     var el = document.querySelector('.q[data-q="' + q.id + '"]');
     if (!el) return;
-    var input = el.querySelector('.qin');
-    var checkBtn = el.querySelector('.check');
-    var hintBtn = el.querySelector('.hintbtn');
-    var showBtn = el.querySelector('.showbtn');
-    var hintEl = el.querySelector('.hint');
-    var fbEl = el.querySelector('.fb');
     var stateEl = el.querySelector('.qstate');
-    var blankEl = el.querySelector('.blank');
-    var tries = 0;
-
-    function solved(){
-      el.classList.add('ok');
-      el.classList.remove('reveal');
-      blankEl.textContent = q.answer;
-      input.value = q.answer;
-      input.disabled = true;
-      checkBtn.disabled = true;
-      stateEl.textContent = '완료';
-      fbEl.className = 'fb good';
-      fbEl.hidden = false;
-      fbEl.innerHTML = '<b>정답!</b> ' + esc(q.expl);
-      hintEl.hidden = true;
-    }
-    function revealed(){
-      el.classList.add('reveal');
-      blankEl.textContent = q.answer;
-      input.disabled = true;
-      checkBtn.disabled = true;
-      stateEl.textContent = '확인함';
-      fbEl.className = 'fb warn';
-      fbEl.hidden = false;
-      fbEl.innerHTML = '<b>정답: ' + esc(q.answer) + '</b> ' + esc(q.expl);
-    }
-
+    var fbEl = el.querySelector('.fb');
     var st = quizState[q.id];
-    if (st === 'ok') solved();
-    else if (st === 'seen') revealed();
 
-    function judge(){
-      if (input.disabled) return;
-      var val = norm(input.value);
-      if (!val) { input.focus(); return; }
-      if (val === norm(q.answer)) {
-        quizState[q.id] = 'ok';
-        lsSet(P + 'q.' + q.id, 'ok');
-        solved();
-        updateProgress();
-        return;
-      }
-      tries++;
-      if (tries === 1) {
-        hintEl.textContent = q.hint;
-        hintEl.hidden = false;
-        fbEl.className = 'fb bad';
+    if (q.type === 'ox') {
+      var oxBtns = [].slice.call(el.querySelectorAll('[data-ox]'));
+      function paintOx(chosen){
+        oxBtns.forEach(function(b){
+          var mine = b.getAttribute('data-ox');
+          var isAns = mine === q.answer;
+          b.classList.remove('right', 'wrong', 'dim');
+          if (isAns) b.classList.add('right');
+          else if (chosen) b.classList.add(chosen === mine ? 'wrong' : 'dim');
+          b.disabled = true;
+        });
+        el.classList.add(st === 'ok' ? 'ok' : 'reveal');
+        stateEl.textContent = st === 'ok' ? '정답' : '정답 확인';
+        fbEl.className = 'fb ' + (st === 'ok' ? 'good' : 'bad');
         fbEl.hidden = false;
-        fbEl.innerHTML = '<b>아직이에요.</b> 힌트를 보고 한 번 더 입력해 보세요.';
-      } else {
-        quizState[q.id] = 'seen';
-        lsSet(P + 'q.' + q.id, 'seen');
-        revealed();
-        updateProgress();
+        fbEl.innerHTML = (st === 'ok' ? '<b>정답! 🎉</b> ' : '<b>정답은 ' + esc(q.answer) + '</b> — ') + esc(q.expl);
       }
+      if (st) paintOx(null);
+      oxBtns.forEach(function(b){
+        b.addEventListener('click', function(){
+          if (b.disabled) return;
+          var pick = b.getAttribute('data-ox');
+          st = pick === q.answer ? 'ok' : 'no';
+          setQState(q.id, st);
+          paintOx(pick);
+        });
+      });
+      return;
     }
 
-    checkBtn.addEventListener('click', judge);
-    [].slice.call(el.querySelectorAll('.chip')).forEach(function(chip){
-      chip.addEventListener('click', function(){
-        if (input.disabled) return;
-        input.value = chip.getAttribute('data-opt');
-        judge();
+    var ta = el.querySelector('.oxin');
+    var revealBtn = el.querySelector('.reveal');
+    var model = el.querySelector('.model');
+    var self = el.querySelector('.selfcheck');
+    var draft = lsGet(P + 's.' + q.id);
+    if (draft) ta.value = draft;
+    ta.addEventListener('input', function(){ lsSet(P + 's.' + q.id, ta.value); });
+
+    function showModel(on){
+      model.hidden = !on;
+      self.hidden = !on;
+      revealBtn.textContent = on ? '정답·해설 접기' : '정답·해설 보기';
+    }
+    function paintSelf(){
+      [].slice.call(self.querySelectorAll('[data-self]')).forEach(function(b){
+        b.classList.toggle('on', st === b.getAttribute('data-self'));
       });
+      stateEl.textContent = st === 'ok' ? '정답' : (st ? '다시 보기' : '');
+      el.classList.toggle('ok', st === 'ok');
+      el.classList.toggle('reveal', !!st && st !== 'ok');
+      if (st) {
+        fbEl.className = 'fb ' + (st === 'ok' ? 'good' : 'warn');
+        fbEl.hidden = false;
+        fbEl.innerHTML = (st === 'ok' ? '<b>⭕ 맞았어요!</b> ' : '<b>🔁 다시 볼 문제</b> — ') + esc(q.expl);
+      }
+    }
+    if (st) showModel(true);
+    paintSelf();
+
+    revealBtn.addEventListener('click', function(){
+      if (model.hidden) {
+        showModel(true);
+        if (!st) setQState(q.id, 'seen');
+        paintSelf();
+      } else {
+        showModel(false);
+      }
     });
-    input.addEventListener('keydown', function(e){ if (e.key === 'Enter') { e.preventDefault(); judge(); } });
-    hintBtn.addEventListener('click', function(){
-      hintEl.textContent = q.hint;
-      hintEl.hidden = false;
-      tries = Math.max(tries, 0);
-    });
-    showBtn.addEventListener('click', function(){
-      if (input.disabled) return;
-      quizState[q.id] = 'seen';
-      lsSet(P + 'q.' + q.id, 'seen');
-      revealed();
-      updateProgress();
+    [].slice.call(self.querySelectorAll('[data-self]')).forEach(function(b){
+      b.addEventListener('click', function(){
+        var v = b.getAttribute('data-self');
+        st = (st === v) ? 'seen' : v;
+        setQState(q.id, st);
+        paintSelf();
+      });
     });
   });
 
@@ -1683,7 +1777,7 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
     var parts = [];
     if (f.rSent > 0) parts.push('듣기 ' + f.rSent + '문장');
     if (f.rVocab > 0) parts.push('단어 ' + f.rVocab + '개');
-    if (f.rQuiz > 0) parts.push('빈칸 ' + f.rQuiz + '문항');
+    if (f.rQuiz > 0) parts.push('문제 ' + f.rQuiz + '문항');
     return parts.join(' · ');
   }
 
@@ -1761,7 +1855,7 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
           row.appendChild(el('span', 'rrank', p[2]));
           var mid = el('div', 'rmid');
           mid.appendChild(el('span', 'rname', p[1] + '월 ' + p[2] + '일' + (k === dayKeyOffset(0) ? ' · 오늘' : '')));
-          mid.appendChild(el('span', 'rmeta', DOW[d.getDay()] + '요일 · 빈칸 ' + (r.ok || 0) + '/' + (r.qTotal || D.quiz.length)));
+          mid.appendChild(el('span', 'rmeta', DOW[d.getDay()] + '요일 · 문제 ' + (r.ok || 0) + '/' + (r.qTotal || D.quiz.length)));
           row.appendChild(mid);
           row.appendChild(el('span', 'rscore', r.pct >= 100 ? '완주' : r.pct + '%'));
           list.appendChild(row);
@@ -1796,8 +1890,8 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
       if (f.pct >= 100) {
         box.appendChild(el('div', 'finishico', '🏅'));
         box.appendChild(el('h3', 'finishtitle', '오늘 호 완주 인증'));
-        box.appendChild(el('p', 'finishsub', ISSUE.label + ' · 빈칸 ' + f.ok + '/' + f.qTotal + '점 · 연속 ' + s.n + '일'));
-        box.appendChild(el('p', 'certline', '듣기 ' + flat.length + '문장 · 단어 ' + D.vocab.length + '개 · 빈칸 ' + f.qTotal + '문항을 모두 마쳤어요.'));
+        box.appendChild(el('p', 'finishsub', ISSUE.label + ' · 문제 ' + f.ok + '/' + f.qTotal + '점 · 연속 ' + s.n + '일'));
+        box.appendChild(el('p', 'certline', '듣기 ' + flat.length + '문장 · 단어 ' + D.vocab.length + '개 · 문제 ' + f.qTotal + '문항을 모두 마쳤어요.'));
         box.appendChild(el('p', 'certdate', '완주 ' + new Date().toLocaleDateString('ko-KR', { year: 'numeric', month: 'long', day: 'numeric' }) + ' · 이 기기에만 저장된 기록'));
       } else {
         box.appendChild(el('div', 'finishico', '🏁'));
@@ -1824,12 +1918,176 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
       if (!armed) { armed = true; resetBtn.textContent = '한 번 더 누르면 오늘 기록이 지워져요'; return; }
       flat.forEach(function(s,i){ lsDel(P + 'h.' + i); });
       D.vocab.forEach(function(v){ lsDel(P + 'v.' + v.id); });
-      D.quiz.forEach(function(q){ lsDel(P + 'q.' + q.id); });
+      QUIZ.forEach(function(q){ lsDel(P + 'q.' + q.id); lsDel(P + 's.' + q.id); });
       heard = {}; checkedV = {}; quizState = {};
       try { delete DAYS[dayKeyOffset(0)]; lsSet(DAYS_KEY, JSON.stringify(DAYS)); } catch(e){}
       location.reload();
     });
   }
+
+  /* ---------------- mission: 미션 성공하면 1,000원 적립 · 5,000원이면 편의점 쿠폰 ---------------- */
+  var M_BAL_KEY = 'tk.mission.bal';
+  var M_COUPON_KEY = 'tk.mission.coupons';
+  var M_DAY_PREFIX = 'tk.mission.day.';
+  var M_DONE_KEY = 'tk.mission.done.' + ISSUE.slug;
+  var M_GOAL = 5000;
+  var M_UNIT = 1000;
+
+  function toNum(v){ var n = parseInt(v, 10); return isFinite(n) && n > 0 ? n : 0; }
+  function pad2d(n){ return (n < 10 ? '0' : '') + n; }
+  function wonText(n){ return n.toLocaleString('ko-KR') + '원'; }
+
+  function seoulToday(){
+    try { return new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Seoul' }); }
+    catch(e) {
+      var d = new Date();
+      return d.getFullYear() + '-' + pad2d(d.getMonth() + 1) + '-' + pad2d(d.getDate());
+    }
+  }
+
+  var mBal = toNum(lsGet(M_BAL_KEY));
+  var mCoupons = toNum(lsGet(M_COUPON_KEY));
+  var mClaimed = lsGet(M_DONE_KEY) === '1';
+  var couponArmed = false;
+  var TODAY_KEY = seoulToday();
+  var calY = parseInt(TODAY_KEY.slice(0, 4), 10);
+  var calM = parseInt(TODAY_KEY.slice(5, 7), 10);
+
+  function missionAll(){
+    if (!flat.length || !D.vocab.length || !QUIZ.length) return false;
+    if (Object.keys(heard).length < flat.length) return false;
+    if (Object.keys(checkedV).length < D.vocab.length) return false;
+    for (var i = 0; i < QUIZ.length; i++) { if (!quizState[QUIZ[i].id]) return false; }
+    return true;
+  }
+
+  function couponHtml(){
+    if (mBal < M_GOAL) return '';
+    return '<div class="coupon">' +
+      '<b>🎁 5,000원 달성! 편의점 쿠폰 교환 가능</b>' +
+      '<p>' + (couponArmed ? '한 번 더 누르면 5,000원이 쿠폰 1장으로 바뀌어요.' : '5,000원을 쿠폰으로 바꾸면 적립금이 0원이 되고, 쿠폰 1장이 쌓여요.') + '</p>' +
+      '<button class="couponbtn" type="button" id="couponexchange">' + (couponArmed ? '🎟️ 진짜 교환하기' : '🎟️ 쿠폰으로 교환하기') + '</button>' +
+    '</div>';
+  }
+
+  function renderMission(){
+    var balEl = document.getElementById('mbal');
+    if (balEl) balEl.textContent = wonText(mBal) + ' / ' + wonText(M_GOAL);
+    var fill = document.getElementById('mfill');
+    if (fill) fill.style.width = Math.min(100, Math.round(mBal / M_GOAL * 100)) + '%';
+    var sub = document.getElementById('msub');
+    if (sub) {
+      var rest = M_GOAL - mBal;
+      sub.textContent = rest > 0
+        ? ('편의점 쿠폰까지 ' + wonText(rest) + ' 남았어요.')
+        : '🎁 5,000원을 모았어요! 아래에서 편의점 쿠폰으로 바꿀 수 있어요.';
+    }
+    var tasks = document.getElementById('mtasks');
+    if (tasks) {
+      var h = Object.keys(heard).length, v = Object.keys(checkedV).length, qn = 0;
+      QUIZ.forEach(function(x){ if (quizState[x.id]) qn++; });
+      tasks.innerHTML =
+        '<span class="mtask' + (h >= flat.length ? ' on' : '') + '">🎧 듣기 ' + h + '/' + flat.length + '</span>' +
+        '<span class="mtask' + (v >= D.vocab.length ? ' on' : '') + '">💡 단어 ' + v + '/' + D.vocab.length + '</span>' +
+        '<span class="mtask' + (qn >= QUIZ.length ? ' on' : '') + '">✍️ 문제 ' + qn + '/' + QUIZ.length + '</span>';
+    }
+    var btn = document.getElementById('mbtn');
+    if (btn) {
+      if (mClaimed) {
+        btn.className = 'mbtn done';
+        btn.disabled = true;
+        btn.textContent = '✅ 오늘 미션 성공! +1,000원 적립했어요';
+      } else if (missionAll()) {
+        btn.className = 'mbtn ready';
+        btn.disabled = false;
+        btn.textContent = '🎉 오늘 미션 성공! +1,000원 받기';
+      } else {
+        btn.className = 'mbtn';
+        btn.disabled = true;
+        btn.textContent = '🎯 오늘 미션을 모두 끝내면 1,000원!';
+      }
+    }
+    var box = document.getElementById('couponbox');
+    if (box) {
+      var tickets = mCoupons > 0 ? '<p class="couponticket">🎟️ 지금까지 교환한 편의점 쿠폰 ' + mCoupons + '장</p>' : '';
+      box.innerHTML = couponHtml() + tickets;
+    }
+    renderCalendar();
+  }
+
+  /* ---------------- 미션 달력: 성공한 날에 🎉 도장 ---------------- */
+  function renderCalendar(){
+    var grid = document.getElementById('cgrid');
+    var mon = document.getElementById('cmonth');
+    var sub = document.getElementById('csub');
+    if (!grid || !mon) return;
+    var startDow = new Date(calY, calM - 1, 1).getDay();
+    var daysIn = new Date(calY, calM, 0).getDate();
+    var wins = 0, html = '', i, d;
+    for (i = 0; i < startDow; i++) html += '<div class="cday pad"></div>';
+    for (d = 1; d <= daysIn; d++) {
+      var key = calY + '-' + pad2d(calM) + '-' + pad2d(d);
+      var got = toNum(lsGet(M_DAY_PREFIX + key)) > 0;
+      if (got) wins++;
+      html += '<div class="cday' + (got ? ' win' : '') + (key === TODAY_KEY ? ' today' : '') + '">' +
+        '<span class="num">' + d + '</span>' + (got ? '<span class="stamp">🎉</span>' : '') + '</div>';
+    }
+    grid.innerHTML = html;
+    mon.textContent = calY + '년 ' + calM + '월';
+    if (sub) {
+      sub.textContent = wins > 0
+        ? ('이번 달 성공 ' + wins + '일 · ' + wonText(wins * M_UNIT) + ' 적립 🎉')
+        : '이번 달은 아직 성공한 날이 없어요. 오늘 미션에 도전해 보세요!';
+    }
+    var nextBtn = document.getElementById('cnext');
+    if (nextBtn) nextBtn.disabled = (calY > parseInt(TODAY_KEY.slice(0, 4), 10)) ||
+      (calY === parseInt(TODAY_KEY.slice(0, 4), 10) && calM >= parseInt(TODAY_KEY.slice(5, 7), 10));
+  }
+
+  document.addEventListener('click', function(e){
+    if (!e.target || !e.target.closest) return;
+    var navPrev = e.target.closest('#cprev');
+    if (navPrev) {
+      calM--; if (calM < 1) { calM = 12; calY--; }
+      renderCalendar();
+      return;
+    }
+    var navNext = e.target.closest('#cnext');
+    if (navNext && !navNext.disabled) {
+      calM++; if (calM > 12) { calM = 1; calY++; }
+      renderCalendar();
+      return;
+    }
+    var claim = e.target.closest('#mbtn');
+    if (claim && !claim.disabled && !mClaimed && missionAll()) {
+      mClaimed = true;
+      lsSet(M_DONE_KEY, '1');
+      lsSet(M_DAY_PREFIX + TODAY_KEY, String(M_UNIT));
+      mBal += M_UNIT;
+      lsSet(M_BAL_KEY, String(mBal));
+      renderMission();
+      return;
+    }
+    var ex = e.target.closest('#couponexchange');
+    if (ex) {
+      if (mBal < M_GOAL) return;
+      if (!couponArmed) { couponArmed = true; renderMission(); return; }
+      couponArmed = false;
+      mBal -= M_GOAL;
+      mCoupons += 1;
+      lsSet(M_BAL_KEY, String(mBal));
+      lsSet(M_COUPON_KEY, String(mCoupons));
+      renderMission();
+    }
+  });
+
+  var stageNext = document.getElementById('stagenext');
+  if (stageNext) stageNext.addEventListener('click', function(){
+    var t = document.querySelector('.tab[data-tab="read"]');
+    if (t) t.click();
+    var bars = document.querySelector('.tabs');
+    if (bars && bars.scrollIntoView) bars.scrollIntoView({ block: 'start', behavior: 'smooth' });
+  });
 
   /* ---------------- init ---------------- */
   updateProgress();
