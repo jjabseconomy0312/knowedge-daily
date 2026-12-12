@@ -129,14 +129,15 @@
     font-family:Pretendard,sans-serif;font-size:11.5px;line-height:1.6;font-weight:600;letter-spacing:-.01em;color:var(--muted)}
   .en .snote b{font-weight:800;color:var(--accent)}
   .en .snote .sep{opacity:.45;margin:0 2px;font-weight:400}
-  /* 원문 모드: 해석은 문장을 누르면 펼친다 */
-  .kohint,.kohide{display:inline-block;margin-left:8px;font-family:Pretendard,sans-serif;font-size:10.5px;font-weight:800;
-    letter-spacing:-.02em;color:var(--accent);background:var(--accentbg);border:1px solid var(--accentline);
-    border-radius:999px;padding:1px 7px;vertical-align:1.5px;white-space:nowrap;cursor:pointer}
-  .kohide{display:none}
-  body.mode-en .sent.open .kohint{display:none}
-  body.mode-en .sent.open .kohide{display:inline-block}
-  body.mode-both .kohint,body.mode-both .kohide,body.mode-ko .kohint,body.mode-ko .kohide{display:none}
+  /* 원문 모드: 번역은 버튼을 눌러 펼친다 */
+  .kobtn{display:flex;width:max-content;align-items:center;gap:4px;margin:8px 0 0;
+    font-family:Pretendard,sans-serif;font-size:11.5px;font-weight:800;letter-spacing:-.02em;color:var(--accent);
+    background:var(--accentbg);border:1px solid var(--accentline);border-radius:9px;padding:5px 10px;cursor:pointer}
+  .kobtn:active{transform:scale(.98)}
+  .kobtn .kbc{display:none}
+  .sent.open .kobtn .kbo{display:none}
+  .sent.open .kobtn .kbc{display:inline}
+  body.mode-both .kobtn,body.mode-ko .kobtn{display:none}
   body.mode-en .sent.open .ko{display:block}
   body.mode-en .sent.open{border-color:var(--accentline)}
   body.mode-en .ko{display:none}
@@ -282,6 +283,46 @@
   .couponbtn.promptlink{background:var(--card);color:var(--accent);border:1px solid var(--accentline)}
   .couponticket{margin:9px 0 0;font-size:11.5px;font-weight:800;color:var(--ok);text-align:center}
 
+  /* ---------- 미션 탭: 연속 성공 보상 ---------- */
+  .missionchip{margin-top:12px}
+  .mchip{display:flex;align-items:center;gap:8px;width:100%;border:1px solid var(--accentline);background:var(--accentbg);
+    color:var(--accent);font-family:inherit;font-size:12.5px;font-weight:800;letter-spacing:-.02em;padding:11px 13px;border-radius:12px;cursor:pointer}
+  .mchipico{font-size:14px;line-height:1}
+  .mchiptx{flex:1;min-width:0;text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .mchipgo{font-weight:900}
+  .streakcard{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:15px 15px 13px;box-shadow:var(--sh);margin-top:12px}
+  .shero{display:flex;align-items:center;gap:8px}
+  .sflame{font-size:20px;line-height:1}
+  .sdays{font-size:15px;font-weight:900;letter-spacing:-.02em}
+  .sdays b{font-family:Georgia,serif;font-size:22px;color:var(--accent);margin-right:2px}
+  .ssub{margin:8px 0 0;font-size:12px;line-height:1.55;color:var(--muted)}
+  .sreward{margin-top:11px;padding:11px 12px;border-radius:12px;background:var(--card2);border:1px solid var(--line)}
+  .srhead{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+  .sremoji{font-size:14px;line-height:1}
+  .srtitle{font-size:12.5px;font-weight:900;letter-spacing:-.02em}
+  .srbadge{margin-left:auto;font-size:10.5px;font-weight:800;color:var(--accent);background:var(--accentbg);border:1px solid var(--accentline);border-radius:999px;padding:2px 8px;white-space:nowrap}
+  .srtrack{height:9px;border-radius:999px;background:var(--line2);overflow:hidden;margin-top:9px}
+  .srfill{height:100%;width:0%;border-radius:999px;background:linear-gradient(90deg,#dfa42a,#f2ca63);transition:width .45s cubic-bezier(.2,.7,.2,1)}
+  .srfoot{display:flex;align-items:center;gap:8px;margin-top:8px;flex-wrap:wrap}
+  .srcnt{font-size:11.5px;font-weight:800;color:var(--muted);font-variant-numeric:tabular-nums}
+  .sract{margin-left:auto;display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+  .srwait{font-size:11.5px;font-weight:700;color:var(--muted)}
+  .srdone{font-size:11.5px;font-weight:800;color:var(--ok)}
+  .srbtn{display:inline-flex;align-items:center;gap:5px;text-decoration:none;border:0;background:var(--navy);color:var(--bg);
+    font-family:inherit;font-size:11.5px;font-weight:900;padding:7px 11px;border-radius:9px;cursor:pointer;letter-spacing:-.02em}
+  @media (prefers-color-scheme:dark){ .srbtn{color:#0e0f12} }
+  .srbtn.ghost{background:var(--card);color:var(--muted);border:1px solid var(--line)}
+  .mrecord{margin-top:12px;background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:14px 14px 12px;box-shadow:var(--sh)}
+  .mstats{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+  .mstat{background:var(--card2);border:1px solid var(--line);border-radius:11px;padding:9px 10px}
+  .mslab{display:block;font-size:10.5px;font-weight:800;color:var(--muted);letter-spacing:-.01em}
+  .msval{display:block;margin-top:3px;font-family:Georgia,serif;font-size:16px;font-weight:700;color:var(--ink);font-variant-numeric:tabular-nums}
+  .mlog{list-style:none;margin:11px 0 0;padding:0;display:grid;gap:6px}
+  .mlog li{display:flex;align-items:center;gap:7px;font-size:12px;line-height:1.45;color:var(--ink2);background:var(--card2);border-radius:9px;padding:7px 10px}
+  .mlog li b{font-weight:800}
+  .mlog .mdate{margin-left:auto;font-size:11px;color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap}
+  .mlempty{margin:10px 0 0;font-size:12px;line-height:1.6;color:var(--muted);text-align:center}
+
   /* ---------- vocab level badge ---------- */
   .vlevel{font-size:9.5px;font-weight:900;letter-spacing:.06em;color:var(--ok);background:var(--okbg);border:1px solid var(--ok);border-radius:5px;padding:1px 5px;align-self:center}
 
@@ -355,7 +396,7 @@
   .cday .stamp{font-size:16px;line-height:1}
   .csub{margin:10px 0 0;font-size:11.5px;line-height:1.5;color:var(--muted);text-align:center}
   .cdow,.cgrid{max-width:440px;margin-left:auto;margin-right:auto}
-  @media (min-width:900px){ .stage,.mission,.calendar{max-width:760px} }
+  @media (min-width:900px){ .stage,.mission,.calendar,.streakcard,.mrecord{max-width:760px} .mstats{grid-template-columns:repeat(4,1fr)} }
 
   /* ---------- cover ---------- */
   .cover{position:relative;margin:0 0 14px;border-radius:13px;overflow:hidden;background:var(--card2);border:1px solid var(--line)}
@@ -517,7 +558,7 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
   D.quiz.forEach(function(q){ var st = lsGet(P + 'q.' + q.id); if (st) quizState[q.id] = st; });
 
   /* ---------------- 문장 속 중요·어려운 단어 * 표시 + 뜻 각주 ---------------- */
-  function notesEn(s){
+  function notesEn(s, gi){
     var notes = (s.notes || []).filter(function(n){ return n && n.word; });
     var en = String(s.en || '');
     var marks = [];
@@ -540,8 +581,8 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
       if (m.ko) foot.push('<b>* ' + esc(m.word) + '</b> ' + esc(m.ko));
     });
     html += esc(en.slice(pos));
-    html += '<span class="kohint">해석 ▾</span><span class="kohide">해석 ▴</span>';
     if (foot.length) html += '<span class="snote">' + foot.join('<span class="sep">·</span>') + '</span>';
+    html += '<button class="kobtn" type="button" data-ko="' + gi + '"><span class="kbo">🇰🇷 번역 보기</span><span class="kbc">🇰🇷 번역 닫기</span></button>';
     return html;
   }
 
@@ -552,7 +593,7 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
       var gi = idx++;
       return '<article class="sent" data-flat="' + gi + '">' +
         '<div class="sn">' + (gi + 1) + '</div>' +
-        '<div class="stx"><p class="en">' + notesEn(s) + '</p>' +
+        '<div class="stx"><p class="en">' + notesEn(s, gi) + '</p>' +
         (s.ko ? '<p class="ko">' + esc(s.ko) + '</p>' : '') + '</div>' +
         '<button class="spk" data-play="' + gi + '" aria-label="이 문장 듣기">🔊</button>' +
       '</article>';
@@ -640,10 +681,73 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
     '</article>';
   }
 
+  var QP = [
+    { k: 'ox', label: 'PART 1 · OX', tip: 'O / X를 누르면 정답·한국어 해석·이유가 펼쳐져요', qs: OXQ },
+    { k: 'mc', label: 'PART 2 · 객관식', tip: '보기 하나를 고르면 바로 정답·해설이 펼쳐져요', qs: MCQ },
+    { k: 'sh', label: 'PART 3 · 서술', tip: '한 줄로 답하고 모법 답안과 비교해요', qs: SHQ }
+  ].filter(function(p){ return p.qs.length > 0; });
+
   var quizHtml =
-    (OXQ.length ? '<div class="parthead"><span>PART 1</span>OX 퀴즈 ' + OXQ.length + '문제<small>O / X를 누르면 정답·한국어 해석·이유가 펼쳐져요</small></div>' + OXQ.map(oxHtml).join('') : '') +
-    (MCQ.length ? '<div class="parthead"><span>PART 2</span>객관식 4지선다 ' + MCQ.length + '문제<small>보기 하나를 고르면 정답·해설이 펼쳐져요</small></div>' + MCQ.map(mcHtml).join('') : '') +
-    (SHQ.length ? '<div class="parthead"><span>PART 3</span>간단 서술식 ' + SHQ.length + '문제<small>한 줄로 답하고 정답과 비교</small></div>' + SHQ.map(shortHtml).join('') : '');
+    '<div class="qseg" id="qseg">' + QP.map(function(p, i){
+      return '<button type="button" class="qtab' + (i === 0 ? ' on' : '') + '" data-qpart="' + p.k + '">' +
+        p.label + ' <b><span data-qpc="' + p.k + '">0</span>/' + p.qs.length + '</b></button>';
+    }).join('') + '</div>' +
+    QP.map(function(p, i){
+      return '<div class="qbody' + (i === 0 ? ' on' : '') + '" data-qbody="' + p.k + '">' +
+        '<p class="qparttip">' + p.tip + '</p>' +
+        p.qs.map(p.k === 'ox' ? oxHtml : (p.k === 'mc' ? mcHtml : shortHtml)).join('') +
+      '</div>';
+    }).join('');
+
+  var streakHtml =
+    '<section class="streakcard">' +
+      '<div class="shero"><span class="sflame">🔥</span><span class="sdays"><b id="sdays">0</b>일 연속 성공 중!</span></div>' +
+      '<p class="ssub" id="ssub">오늘 미션을 모두 끝내면 1일째예요.</p>' +
+      '<div class="sreward">' +
+        '<div class="srhead"><span class="sremoji">🏪</span><span class="srtitle">5일 연속</span><span class="srbadge">편의점 5,000원 쿠폰</span></div>' +
+        '<div class="srtrack"><div class="srfill" id="srfill5"></div></div>' +
+        '<div class="srfoot"><span class="srcnt" id="srcnt5">0 / 5일</span><span class="sract" id="sract5"></span></div>' +
+      '</div>' +
+      '<div class="sreward">' +
+        '<div class="srhead"><span class="sremoji">🎮</span><span class="srtitle">30일 연속</span><span class="srbadge">현질 10,000원 쿠폰</span></div>' +
+        '<div class="srtrack"><div class="srfill" id="srfill30"></div></div>' +
+        '<div class="srfoot"><span class="srcnt" id="srcnt30">0 / 30일</span><span class="sract" id="sract30"></span></div>' +
+      '</div>' +
+    '</section>';
+
+  var missionCardHtml =
+    '<section class="mission">' +
+      '<div class="mhead"><span class="mk">🪙 미션 적립금</span><span class="mbal" id="mbal">0원 / 5,000원</span></div>' +
+      '<div class="mtrack"><div class="mfill" id="mfill"></div></div>' +
+      '<p class="msub" id="msub">편의점 쿠폰까지 5,000원 남았어요.</p>' +
+      '<div class="mtasks" id="mtasks"></div>' +
+      '<p class="msub" id="mstudy"></p>' +
+      '<button class="mbtn" id="mbtn" type="button" disabled>🎯 오늘 미션을 모두 끝내면 1,000원!</button>' +
+      '<div id="couponbox"></div>' +
+    '</section>';
+
+  var calendarHtml =
+    '<section class="calendar">' +
+      '<div class="chead"><span class="ck">📅 미션 달력</span>' +
+        '<span class="cmonth" id="cmonth"></span>' +
+        '<button class="cnav" id="cprev" type="button" aria-label="이전 달">‹</button>' +
+        '<button class="cnav" id="cnext" type="button" aria-label="다음 달">›</button></div>' +
+      '<div class="cdow"><span>일</span><span>월</span><span>화</span><span>수</span><span>목</span><span>금</span><span>토</span></div>' +
+      '<div class="cgrid" id="cgrid"></div>' +
+      '<p class="csub" id="csub"></p>' +
+    '</section>';
+
+  var recordHtml =
+    '<section class="mrecord">' +
+      '<div class="chead"><span class="ck">🏅 달성 기록</span><span class="cmonth">이 기기</span></div>' +
+      '<div class="mstats">' +
+        '<div class="mstat"><span class="mslab">총 미션 성공</span><span class="msval" id="m-total">0일</span></div>' +
+        '<div class="mstat"><span class="mslab">최고 연속</span><span class="msval" id="m-best">0일</span></div>' +
+        '<div class="mstat"><span class="mslab">누적 적립금</span><span class="msval" id="m-earned">0원</span></div>' +
+        '<div class="mstat"><span class="mslab">받은 쿠폰</span><span class="msval" id="m-coupons">0장</span></div>' +
+      '</div>' +
+      '<ul class="mlog" id="mlog"></ul>' +
+    '</section>';
 
   /* 사용자 요청: ‘오늘의 5분 핵심 브리핑’ 섹션은 화면에서 그리지 않는다. */
 
@@ -675,29 +779,15 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
       '<span class="voicenote" id="voicenote"></span>' +
       '<button class="stagebtn" id="stagenext" type="button">📖 2단계 · 본문 읽기 →</button>' +
     '</section>' +
-    '<section class="mission">' +
-      '<div class="mhead"><span class="mk">🪙 미션 적립금</span><span class="mbal" id="mbal">0원 / 5,000원</span></div>' +
-      '<div class="mtrack"><div class="mfill" id="mfill"></div></div>' +
-      '<p class="msub" id="msub">편의점 쿠폰까지 5,000원 남았어요.</p>' +
-      '<div class="mtasks" id="mtasks"></div>' +
-      '<p class="msub" id="mstudy"></p>' +
-      '<button class="mbtn" id="mbtn" type="button" disabled>🎯 오늘 미션을 모두 끝내면 1,000원!</button>' +
-      '<div id="couponbox"></div>' +
-    '</section>' +
-    '<section class="calendar">' +
-      '<div class="chead"><span class="ck">📅 미션 달력</span>' +
-        '<span class="cmonth" id="cmonth"></span>' +
-        '<button class="cnav" id="cprev" type="button" aria-label="이전 달">‹</button>' +
-        '<button class="cnav" id="cnext" type="button" aria-label="다음 달">›</button></div>' +
-      '<div class="cdow"><span>일</span><span>월</span><span>화</span><span>수</span><span>목</span><span>금</span><span>토</span></div>' +
-      '<div class="cgrid" id="cgrid"></div>' +
-      '<p class="csub" id="csub"></p>' +
+    '<section class="missionchip">' +
+      '<button class="mchip" id="mchip" type="button" data-goto="mission"><span class="mchipico">🏆</span>' +
+        '<span class="mchiptx" id="mchiptx">오늘 미션 0% · 보상 보기</span><span class="mchipgo">→</span></button>' +
     '</section>' +
     '<nav class="tabs" role="tablist">' +
       '<button class="tab on" data-tab="read" role="tab"><span class="ei">📖</span>원문</button>' +
       '<button class="tab" data-tab="vocab" role="tab"><span class="ei">💡</span>단어</button>' +
       '<button class="tab" data-tab="quiz" role="tab"><span class="ei">✍️</span>문제 풀이</button>' +
-      '<button class="tab" data-tab="record" role="tab"><span class="ei">📈</span>기록</button>' +
+      '<button class="tab" data-tab="mission" role="tab"><span class="ei">🏆</span>미션</button>' +
     '</nav>' +
     '<section class="panel on" id="panel-read">' +
       '<div class="toolbar"><div class="seg" id="viewseg"><button data-view="en">🇬🇧 원문+뜻</button><button data-view="both">🔀 한영 대조</button><button data-view="ko">🇰🇷 한국어 해설</button></div></div>' +
@@ -723,7 +813,11 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
       '<div class="finishslot"></div>' +
       '<div class="pfoot"><button class="reset" id="reset">오늘 기록 초기화</button></div>' +
     '</section>' +
-    '<section class="panel" id="panel-record">' +
+    '<section class="panel" id="panel-mission">' +
+      missionCardHtml +
+      streakHtml +
+      calendarHtml +
+      recordHtml +
       '<div class="rankhero">' +
         '<div class="rankhtop"><span class="ranktitle">📈 이 기기 학습 기록</span><span class="rankpill" id="streakpill">연속 0일</span></div>' +
         '<p class="rankdesc">이 브라우저에만 저장되는 기록입니다. 로그인도 닉네임도 필요 없고, 어디에도 전송되지 않아요.</p>' +
@@ -757,6 +851,18 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
     var done = h + v + qDone;
     var pct = total ? Math.round(done / total * 100) : 0;
     if (scoreEl) scoreEl.textContent = qOk;
+    var chip = document.getElementById('mchiptx');
+    if (chip) {
+      var sN = missionStreak().n;
+      chip.textContent = '오늘 미션 ' + pct + '% · 연속 ' + sN + '일 · 보상 보기';
+    }
+    QP.forEach(function(p){
+      var cel = document.querySelector('[data-qpc="' + p.k + '"]');
+      if (!cel) return;
+      var c = 0;
+      p.qs.forEach(function(q){ if (quizState[q.id]) c++; });
+      cel.textContent = c;
+    });
     if (msEl) {
       var left = [];
       if (h < flat.length) left.push('듣기 ' + (flat.length - h) + '문장');
@@ -780,9 +886,27 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
       if (panel) panel.classList.add('on');
       ssSet('tk.tab', t.getAttribute('data-tab'));
       if (t.getAttribute('data-tab') !== 'read') stopAll();
-      if (t.getAttribute('data-tab') === 'record') renderRecord();
+      if (t.getAttribute('data-tab') === 'mission') renderRecord();
     });
   });
+
+  /* ---------------- 문제 풀이: 파트별로 하나씩 보기 ---------------- */
+  var qTabs = [].slice.call(document.querySelectorAll('#qseg .qtab'));
+  function applyQPart(k){
+    qTabs.forEach(function(t){ t.classList.toggle('on', t.getAttribute('data-qpart') === k); });
+    [].slice.call(document.querySelectorAll('.qbody')).forEach(function(b){
+      b.classList.toggle('on', b.getAttribute('data-qbody') === k);
+    });
+  }
+  qTabs.forEach(function(t){
+    t.addEventListener('click', function(){
+      var k = t.getAttribute('data-qpart');
+      applyQPart(k);
+      ssSet('tk.qpart', k);
+    });
+  });
+  var savedQPart = ssGet('tk.qpart');
+  if (savedQPart && qTabs.some(function(t){ return t.getAttribute('data-qpart') === savedQPart; })) applyQPart(savedQPart);
 
   /* ---------------- reading mode: 한국어 · 한영 · 원문 ---------------- */
   var viewBtns = [].slice.call(document.querySelectorAll('#viewseg button'));
@@ -1077,10 +1201,15 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
       return;
     }
     var sent = e.target.closest ? e.target.closest('.sent') : null;
+
+    var kob = e.target.closest ? e.target.closest('[data-ko]') : null;
+    if (kob) {
+      e.stopPropagation();
+      toggleKo(parseInt(kob.getAttribute('data-ko'), 10), kob.closest('.sent'));
+      return;
+    }
     if (sent) {
-      var sgi = parseInt(sent.getAttribute('data-flat'), 10);
-      if (document.body.classList.contains('mode-en')) toggleKo(sgi, sent);
-      else playAt(sgi, false);
+      playAt(parseInt(sent.getAttribute('data-flat'), 10), false);
     }
   });
 
@@ -1462,9 +1591,9 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
   }
 
   function showRecordTab(){
-    var t = document.querySelector('.tab[data-tab="record"]');
+    var t = document.querySelector('.tab[data-tab="mission"]');
     if (t) t.click();
-    var p = document.getElementById('panel-record');
+    var p = document.getElementById('panel-mission');
     if (p && p.scrollIntoView) p.scrollIntoView({ block: 'start', behavior: 'smooth' });
   }
 
@@ -1560,6 +1689,107 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
     '</div>';
   }
 
+  /* ---------------- 연속 성공 · 쿠폰 보상 ---------------- */
+  var REWARDS = [
+    { id: '5', n: 5, fill: 'srfill5', cnt: 'srcnt5', act: 'sract5', pre: 'tk.mission.r5.',
+      msg: '서준이 지식인사이드 5일 연속 성공! 편의점 5천원 쿠폰 보내주세요!' },
+    { id: '30', n: 30, fill: 'srfill30', cnt: 'srcnt30', act: 'sract30', pre: 'tk.mission.r30.',
+      msg: '서준이 지식인사이드 30일 연속 성공! 현질 1만원 쿠폰 보내주세요!' }
+  ];
+
+  function seoulOffKey(off){
+    var t = new Date(Date.now() + (off || 0) * 86400000);
+    try { return t.toLocaleDateString('en-CA', { timeZone: 'Asia/Seoul' }); } catch(e){ return ''; }
+  }
+  function missionStreak(){
+    var today = toNum(lsGet(M_DAY_PREFIX + seoulOffKey(0))) > 0;
+    var n = 0, i = today ? 0 : -1;
+    while (i > -400 && toNum(lsGet(M_DAY_PREFIX + seoulOffKey(i))) > 0) { n++; i--; }
+    return { n: n, today: today, start: n ? seoulOffKey(today ? -(n - 1) : -n) : '' };
+  }
+  function claimLog(){
+    var out = [];
+    try {
+      for (var i = 0; i < localStorage.length; i++) {
+        var k = localStorage.key(i);
+        if (!k) continue;
+        if (k.indexOf('tk.mission.r5.') === 0) out.push({ k: k.slice(14), ico: '🏪', txt: '5일 연속 · 편의점 5,000원 쿠폰 요청' });
+        else if (k.indexOf('tk.mission.r30.') === 0) out.push({ k: k.slice(15), ico: '🎮', txt: '30일 연속 · 현질 10,000원 쿠폰 요청' });
+      }
+    } catch(e){}
+    return out;
+  }
+  function renderStreak(){
+    var s = missionStreak();
+    var d = document.getElementById('sdays'); if (d) d.textContent = s.n;
+    var sub = document.getElementById('ssub');
+    if (sub) sub.textContent = s.n === 0
+      ? '오늘 미션을 모두 끝내면 1일째예요.'
+      : (s.today ? '오늘도 성공! 내일도 하면 ' + (s.n + 1) + '일째예요.' : '오늘 미션을 끝내면 ' + (s.n + 1) + '일째가 돼요!');
+    REWARDS.forEach(function(r){
+      var f = document.getElementById(r.fill);
+      if (f) f.style.width = Math.min(100, Math.round(s.n / r.n * 100)) + '%';
+      var c = document.getElementById(r.cnt);
+      if (c) c.textContent = Math.min(s.n, r.n) + ' / ' + r.n + '일';
+      var a = document.getElementById(r.act);
+      if (!a) return;
+      var achieved = s.n >= r.n;
+      var claimed = achieved && lsGet(r.pre + s.start) === '1';
+      if (!achieved) {
+        a.innerHTML = '<span class="srwait">' + (r.n - s.n) + '일 남았어요</span>';
+      } else if (claimed) {
+        a.innerHTML = '<span class="srdone">🎟️ 이번 연속 쿠폰은 받았어요</span>';
+      } else {
+        a.innerHTML = '<a class="srbtn" href="prompt:' + r.msg + '">🎟️ 쿠폰 요청</a>' +
+          '<button class="srbtn ghost" type="button" data-claim="' + r.pre + s.start + '">받았어요</button>';
+      }
+    });
+    return s;
+  }
+  function missionDayKeys(){
+    var out = [];
+    try {
+      for (var i = 0; i < localStorage.length; i++) {
+        var k = localStorage.key(i);
+        if (k && k.indexOf(M_DAY_PREFIX) === 0 && toNum(localStorage.getItem(k)) > 0) out.push(k.slice(M_DAY_PREFIX.length));
+      }
+    } catch(e){}
+    return out.sort();
+  }
+  function bestRun(keys){
+    var best = 0, run = 0, prev = null;
+    keys.forEach(function(k){
+      var t = Date.parse(k + 'T00:00:00Z');
+      if (prev !== null && t - prev === 86400000) run++; else run = 1;
+      prev = t;
+      if (run > best) best = run;
+    });
+    return best;
+  }
+  function renderRecordList(){
+    var keys = missionDayKeys();
+    var total = document.getElementById('m-total');
+    if (total) total.textContent = keys.length + '일';
+    var best = document.getElementById('m-best');
+    if (best) best.textContent = bestRun(keys) + '일';
+    var earned = document.getElementById('m-earned');
+    if (earned) earned.textContent = wonText(keys.length * M_UNIT);
+    var cp = document.getElementById('m-coupons');
+    if (cp) cp.textContent = (mCoupons + claimLog().length) + '장';
+    var log = document.getElementById('mlog');
+    if (!log) return;
+    var items = [];
+    keys.slice(-8).forEach(function(k){ items.push({ k: k, ico: '🎉', txt: '미션 성공 · ' + wonText(M_UNIT) + ' 적립' }); });
+    claimLog().forEach(function(o){ items.push(o); });
+    items.sort(function(a, b){ return a.k < b.k ? 1 : (a.k > b.k ? -1 : 0); });
+    items = items.slice(0, 10);
+    log.innerHTML = items.length
+      ? items.map(function(o){
+          return '<li><span>' + o.ico + '</span><b>' + esc(o.txt) + '</b><span class="mdate">' + esc(o.k) + '</span></li>';
+        }).join('')
+      : '<li class="mlempty">아직 기록이 없어요. 오늘 미션을 끝내면 첫 도장이 찍혀요!</li>';
+  }
+
   function renderMission(){
     var balEl = document.getElementById('mbal');
     if (balEl) balEl.textContent = wonText(mBal) + ' / ' + wonText(M_GOAL);
@@ -1603,6 +1833,8 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
       box.innerHTML = couponHtml() + tickets;
     }
     renderCalendar();
+    renderStreak();
+    renderRecordList();
   }
 
   /* ---------------- 미션 달력: 성공한 날에 🎉 도장 ---------------- */
@@ -1636,6 +1868,18 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
 
   document.addEventListener('click', function(e){
     if (!e.target || !e.target.closest) return;
+    var goTab = e.target.closest('[data-goto]');
+    if (goTab) {
+      var tb = document.querySelector('.tab[data-tab="' + goTab.getAttribute('data-goto') + '"]');
+      if (tb) tb.click();
+      return;
+    }
+    var cl = e.target.closest('[data-claim]');
+    if (cl) {
+      lsSet(cl.getAttribute('data-claim'), '1');
+      renderMission();
+      return;
+    }
     var navPrev = e.target.closest('#cprev');
     if (navPrev) {
       calM--; if (calM < 1) { calM = 12; calY--; }
