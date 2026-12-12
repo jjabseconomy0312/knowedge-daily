@@ -122,6 +122,13 @@
   .ko{font-size:13.5px;line-height:1.62;color:var(--muted);margin:7px 0 0;padding-left:9px;border-left:2px solid var(--line2)}
   .spk{border:0;background:transparent;font-size:15px;line-height:1;padding:4px;cursor:pointer;opacity:.55}
   .sent.on .spk{opacity:1}
+  /* 문장 속 중요·어려운 단어 * 표시 + 바로 아래 뜻 각주 */
+  .en .nw{background:linear-gradient(180deg,transparent 64%,var(--accentbg) 64%);border-radius:2px}
+  .en .nw i{font-style:normal;font-weight:700;color:var(--accent);margin-left:1px}
+  .en .snote{display:block;margin-top:6px;padding-top:5px;border-top:1px dashed var(--line2);
+    font-family:Pretendard,sans-serif;font-size:11.5px;line-height:1.6;font-weight:600;letter-spacing:-.01em;color:var(--muted)}
+  .en .snote b{font-weight:800;color:var(--accent)}
+  .en .snote .sep{opacity:.45;margin:0 2px;font-weight:400}
   body.mode-en .ko{display:none}
   body.mode-ko .en{display:none}
   body.mode-ko .sn{display:none}
@@ -486,6 +493,34 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
   D.vocab.forEach(function(v){ if (lsGet(P + 'v.' + v.id)) checkedV[v.id] = 1; });
   D.quiz.forEach(function(q){ var st = lsGet(P + 'q.' + q.id); if (st) quizState[q.id] = st; });
 
+  /* ---------------- 문장 속 중요·어려운 단어 * 표시 + 뜻 각주 ---------------- */
+  function notesEn(s){
+    var notes = (s.notes || []).filter(function(n){ return n && n.word; });
+    var en = String(s.en || '');
+    var marks = [];
+    notes.forEach(function(n){
+      var w = String(n.word);
+      var at = en.indexOf(w);
+      if (at < 0) {
+        var j = en.toLowerCase().indexOf(w.toLowerCase());
+        if (j < 0) return;
+        at = j; w = en.slice(j, j + w.length);
+      }
+      marks.push({ at: at, end: at + w.length, word: w, ko: n.ko || '' });
+    });
+    marks.sort(function(a, b){ return a.at - b.at; });
+    var html = '', pos = 0, foot = [];
+    marks.forEach(function(m){
+      if (m.at < pos) return;
+      html += esc(en.slice(pos, m.at)) + '<span class="nw">' + esc(m.word) + '<i>*</i></span>';
+      pos = m.end;
+      if (m.ko) foot.push('<b>* ' + esc(m.word) + '</b> ' + esc(m.ko));
+    });
+    html += esc(en.slice(pos));
+    if (foot.length) html += '<span class="snote">' + foot.join('<span class="sep">·</span>') + '</span>';
+    return html;
+  }
+
   /* ---------------- markup ---------------- */
   var idx = 0;
   var readHtml = D.sections.map(function(sec, si){
@@ -493,7 +528,7 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
       var gi = idx++;
       return '<article class="sent" data-flat="' + gi + '">' +
         '<div class="sn">' + (gi + 1) + '</div>' +
-        '<div class="stx"><p class="en">' + esc(s.en) + '</p>' +
+        '<div class="stx"><p class="en">' + notesEn(s) + '</p>' +
         (s.ko ? '<p class="ko">' + esc(s.ko) + '</p>' : '') + '</div>' +
         '<button class="spk" data-play="' + gi + '" aria-label="이 문장 듣기">🔊</button>' +
       '</article>';

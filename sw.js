@@ -1,5 +1,5 @@
 /* 지식창고 — 오프라인에서도 열리도록 앱 껍데기를 캐시 (network-first) */
-var CACHE = 'knowledge-daily-v6';
+var CACHE = 'knowledge-daily-v7';
 var SHELL = [
   './',
   './index.html',
