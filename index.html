@@ -587,7 +587,7 @@
     .scorebar{max-width:760px}
   }
   /* ---------- 날짜 전환: 2일 전 · 어제 · 오늘 ---------- */
-  .daybar{position:sticky;top:0;z-index:30;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;
+  .daybar{position:sticky;top:0;z-index:30;display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:4px;
     height:52px;box-sizing:border-box;padding:7px 0 0;background:var(--bg)}
   .dbtn{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;min-width:0;height:40px;
     border:1px solid var(--line);background:var(--card);color:var(--ink2);font-family:inherit;
@@ -641,7 +641,7 @@
 <div id="app"><div class="loading">불러오는 중…</div></div>
 </div>
 
-<script src="data.js?v=20261212d"></script>
+<script src="data.js?v=20261212e"></script>
 <script>
 if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {
   window.addEventListener('load', function(){
