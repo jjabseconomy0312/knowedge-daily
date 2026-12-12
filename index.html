@@ -641,7 +641,7 @@
 <div id="app"><div class="loading">불러오는 중…</div></div>
 </div>
 
-<script src="data.js?v=20261212b"></script>
+<script src="data.js?v=20261212c"></script>
 <script>
 if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {
   window.addEventListener('load', function(){
@@ -688,7 +688,7 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
   function todayStr(){ return seoulToday(); }
   function dayShort(date){
     var p = String(date || '').split('-');
-    return p.length === 3 ? (parseInt(p[1], 10) + '/' + parseInt(p[2], 10)) : String(date || '');
+    return p.length === 3 ? (pad2d(parseInt(p[1], 10)) + '/' + pad2d(parseInt(p[2], 10))) : String(date || '');
   }
   function relLabel(date){
     var a = Date.parse(todayStr() + 'T00:00:00Z');
