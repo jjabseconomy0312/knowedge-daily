@@ -322,6 +322,10 @@
   .mlog li b{font-weight:800}
   .mlog .mdate{margin-left:auto;font-size:11px;color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap}
   .mlempty{margin:10px 0 0;font-size:12px;line-height:1.6;color:var(--muted);text-align:center}
+  .notify{margin-top:12px;background:linear-gradient(180deg,var(--okbg),var(--card));border:1px solid var(--ok);border-radius:var(--r);padding:13px 14px;box-shadow:var(--sh)}
+  .notify h4{margin:0;font-size:13px;font-weight:900;letter-spacing:-.02em;color:var(--ink)}
+  .nmsg{margin:8px 0 0;font-size:12px;line-height:1.6;color:var(--ink2);background:var(--card);border:1px dashed var(--line);border-radius:10px;padding:9px 10px;white-space:pre-wrap;word-break:break-word}
+  .nact{display:flex;gap:7px;flex-wrap:wrap;margin-top:9px}
 
   /* ---------- vocab level badge ---------- */
   .vlevel{font-size:9.5px;font-weight:900;letter-spacing:.06em;color:var(--ok);background:var(--okbg);border:1px solid var(--ok);border-radius:5px;padding:1px 5px;align-self:center}
@@ -816,6 +820,7 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
     '<section class="panel" id="panel-mission">' +
       missionCardHtml +
       streakHtml +
+      '<div id="notifybox"></div>' +
       calendarHtml +
       recordHtml +
       '<div class="rankhero">' +
@@ -851,6 +856,7 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
     var done = h + v + qDone;
     var pct = total ? Math.round(done / total * 100) : 0;
     if (scoreEl) scoreEl.textContent = qOk;
+    if (!mClaimed && missionAll()) autoClaim();
     var chip = document.getElementById('mchiptx');
     if (chip) {
       var sN = missionStreak().n;
@@ -1690,6 +1696,13 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
   }
 
   /* ---------------- 연속 성공 · 쿠폰 보상 ---------------- */
+  /* 공개 웹에는 이름·전화번호를 넣지 않는다. 문구만 일반적으로. */
+  var NOTIFY = {
+    sms: '',
+    today: '오늘 지식인사이드 미션을 모두 끝냈어요! 1,000원 적립 🎉',
+    r5: '지식인사이드 5일 연속 성공! 편의점 5,000원 쿠폰 달성 🎉',
+    r30: '지식인사이드 30일 연속 성공! 10,000원 쿠폰 달성 🎮'
+  };
   var REWARDS = [
     { id: '5', n: 5, fill: 'srfill5', cnt: 'srcnt5', act: 'sract5', pre: 'tk.mission.r5.',
       msg: '서준이 지식인사이드 5일 연속 성공! 편의점 5천원 쿠폰 보내주세요!' },
@@ -1719,6 +1732,35 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
     } catch(e){}
     return out;
   }
+  /* 오늘 조건을 모두 채우면 수동 버튼 없이 바로 기록 */
+  function autoClaim(){
+    if (mClaimed) return;
+    mClaimed = true;
+    lsSet(M_DONE_KEY, '1');
+    lsSet(M_DAY_PREFIX + TODAY_KEY, String(M_UNIT));
+    mBal += M_UNIT;
+    lsSet(M_BAL_KEY, String(mBal));
+  }
+  function renderNotify(){
+    var box = document.getElementById('notifybox');
+    if (!box) return;
+    var s = missionStreak();
+    var items = [];
+    if (mClaimed) items.push({ body: NOTIFY.today, title: '🎉 오늘 미션 성공! 보호자에게 알려 주세요' });
+    if (s.n >= 5 && lsGet('tk.mission.r5.' + s.start) !== '1') items.push({ body: NOTIFY.r5, title: '🏪 5일 연속 쿠폰 달성!' });
+    if (s.n >= 30 && lsGet('tk.mission.r30.' + s.start) !== '1') items.push({ body: NOTIFY.r30, title: '🎮 30일 연속 쿠폰 달성!' });
+    if (!items.length) { box.innerHTML = ''; return; }
+    box.innerHTML = items.map(function(it){
+      return '<section class="notify">' +
+        '<h4>' + it.title + '</h4>' +
+        '<p class="nmsg">' + esc(it.body) + '</p>' +
+        '<div class="nact">' +
+          '<button class="srbtn ghost" type="button" data-copy="' + esc(it.body) + '">📋 축하 문자 복사</button>' +
+        '</div>' +
+      '</section>';
+    }).join('');
+  }
+
   function renderStreak(){
     var s = missionStreak();
     var d = document.getElementById('sdays'); if (d) d.textContent = s.n;
@@ -1816,7 +1858,7 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
       if (mClaimed) {
         btn.className = 'mbtn done';
         btn.disabled = true;
-        btn.textContent = '✅ 오늘 미션 성공! +1,000원 적립했어요';
+        btn.textContent = '🎉 오늘 미션 자동 달성! +1,000원 적립됐어요';
       } else if (missionAll()) {
         btn.className = 'mbtn ready';
         btn.disabled = false;
@@ -1835,6 +1877,7 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
     renderCalendar();
     renderStreak();
     renderRecordList();
+    renderNotify();
   }
 
   /* ---------------- 미션 달력: 성공한 날에 🎉 도장 ---------------- */
@@ -1874,6 +1917,33 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
       if (tb) tb.click();
       return;
     }
+    var cpy = e.target.closest('[data-copy]');
+    if (cpy) {
+      var txt = cpy.getAttribute('data-copy') || '';
+      var back = function(msg){
+        var old = cpy.textContent;
+        cpy.textContent = msg;
+        setTimeout(function(){ cpy.textContent = old; }, 1800);
+      };
+      var manual = function(){
+        try {
+          var ta = document.createElement('textarea');
+          ta.value = txt; ta.setAttribute('readonly', '');
+          ta.style.position = 'fixed'; ta.style.top = '-1000px'; ta.style.opacity = '0';
+          document.body.appendChild(ta); ta.focus(); ta.select();
+          try { ta.setSelectionRange(0, txt.length); } catch(e){}
+          var ok = document.execCommand('copy');
+          document.body.removeChild(ta);
+          back(ok ? '✅ 복사했어요' : '문구를 길게 눌러 복사해 주세요');
+        } catch(e2){ back('문구를 길게 눌러 복사해 주세요'); }
+      };
+      try {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(txt).then(function(){ back('✅ 복사했어요'); }, manual);
+        } else manual();
+      } catch(e3){ manual(); }
+      return;
+    }
     var cl = e.target.closest('[data-claim]');
     if (cl) {
       lsSet(cl.getAttribute('data-claim'), '1');
@@ -1894,11 +1964,7 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
     }
     var claim = e.target.closest('#mbtn');
     if (claim && !claim.disabled && !mClaimed && missionAll()) {
-      mClaimed = true;
-      lsSet(M_DONE_KEY, '1');
-      lsSet(M_DAY_PREFIX + TODAY_KEY, String(M_UNIT));
-      mBal += M_UNIT;
-      lsSet(M_BAL_KEY, String(mBal));
+      autoClaim();
       renderMission();
       return;
     }
