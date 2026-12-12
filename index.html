@@ -1810,7 +1810,7 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
     }
     var box = document.getElementById('couponbox');
     if (box) {
-      var tickets = mCoupons > 0 ? '<p class="couponticket">🎟️ 지금까지 교환한 편의점 쿠폰 ' + mCoupons + '장</p>' : '';
+      var tickets = mCoupons > 0 ? '<p class="couponticket">🎟️ 교환한 편의점 쿠폰 ' + mCoupons + '장 · 부모님께 알려 드리면 받을 수 있어요</p>' : '';
       box.innerHTML = couponHtml() + tickets;
     }
     renderCalendar();
