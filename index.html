@@ -129,6 +129,16 @@
     font-family:Pretendard,sans-serif;font-size:11.5px;line-height:1.6;font-weight:600;letter-spacing:-.01em;color:var(--muted)}
   .en .snote b{font-weight:800;color:var(--accent)}
   .en .snote .sep{opacity:.45;margin:0 2px;font-weight:400}
+  /* 원문 모드: 해석은 문장을 누르면 펼친다 */
+  .kohint,.kohide{display:inline-block;margin-left:8px;font-family:Pretendard,sans-serif;font-size:10.5px;font-weight:800;
+    letter-spacing:-.02em;color:var(--accent);background:var(--accentbg);border:1px solid var(--accentline);
+    border-radius:999px;padding:1px 7px;vertical-align:1.5px;white-space:nowrap;cursor:pointer}
+  .kohide{display:none}
+  body.mode-en .sent.open .kohint{display:none}
+  body.mode-en .sent.open .kohide{display:inline-block}
+  body.mode-both .kohint,body.mode-both .kohide,body.mode-ko .kohint,body.mode-ko .kohide{display:none}
+  body.mode-en .sent.open .ko{display:block}
+  body.mode-en .sent.open{border-color:var(--accentline)}
   body.mode-en .ko{display:none}
   body.mode-ko .en{display:none}
   body.mode-ko .sn{display:none}
@@ -517,6 +527,7 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
       if (m.ko) foot.push('<b>* ' + esc(m.word) + '</b> ' + esc(m.ko));
     });
     html += esc(en.slice(pos));
+    html += '<span class="kohint">해석 ▾</span><span class="kohide">해석 ▴</span>';
     if (foot.length) html += '<span class="snote">' + foot.join('<span class="sep">·</span>') + '</span>';
     return html;
   }
@@ -653,7 +664,7 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
       '<button class="tab" data-tab="record" role="tab"><span class="ei">📈</span>기록</button>' +
     '</nav>' +
     '<section class="panel on" id="panel-read">' +
-      '<div class="toolbar"><div class="seg" id="viewseg"><button data-view="en">🇬🇧 원문만</button><button data-view="both">🔀 한영 대조</button><button data-view="ko">🇰🇷 한국어 해설</button></div></div>' +
+      '<div class="toolbar"><div class="seg" id="viewseg"><button data-view="en">🇬🇧 원문+뜻</button><button data-view="both">🔀 한영 대조</button><button data-view="ko">🇰🇷 한국어 해설</button></div></div>' +
       readHtml +
       '<div class="pfoot"><small>문장을 누르면 그 문장만 들려줍니다.<br>British English 음성을 먼저 찾고, 없으면 다른 영어 음성으로 재생합니다.</small></div>' +
     '</section>' +
@@ -752,8 +763,24 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
     });
   });
   var savedView = ssGet('tk.view3');
-  if (savedView !== 'ko' && savedView !== 'both' && savedView !== 'en') savedView = 'both';
+  if (savedView !== 'ko' && savedView !== 'both' && savedView !== 'en') savedView = 'en';
   applyView(savedView);
+
+  /* ---------------- 원문 모드: 문장을 누르면 한국어 해석 펼치기/접기 ---------------- */
+  var koOpen = {};
+  try { koOpen = JSON.parse(ssGet('tk.koopen') || '{}') || {}; } catch(e){ koOpen = {}; }
+  function markKo(){
+    [].slice.call(document.querySelectorAll('.sent')).forEach(function(el){
+      el.classList.toggle('open', !!koOpen[el.getAttribute('data-flat')]);
+    });
+  }
+  function toggleKo(gi, el){
+    var k = String(gi);
+    if (koOpen[k]) delete koOpen[k]; else koOpen[k] = 1;
+    if (el) el.classList.toggle('open', !!koOpen[k]);
+    ssSet('tk.koopen', JSON.stringify(koOpen));
+  }
+  markKo();
 
   /* ---------------- voice: 브라우저 내장 음성 (en-GB 우선, 안드로이드 안정화) ---------------- */
   var synth = window.speechSynthesis;
@@ -1015,7 +1042,9 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
     }
     var sent = e.target.closest ? e.target.closest('.sent') : null;
     if (sent) {
-      playAt(parseInt(sent.getAttribute('data-flat'), 10), false);
+      var sgi = parseInt(sent.getAttribute('data-flat'), 10);
+      if (document.body.classList.contains('mode-en')) toggleKo(sgi, sent);
+      else playAt(sgi, false);
     }
   });
 
