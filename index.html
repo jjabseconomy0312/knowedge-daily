@@ -392,6 +392,21 @@
   .qtab.on{background:var(--navy);border-color:var(--navy);color:var(--bg)}
   .qtab.on b{color:inherit;opacity:.85}
   @media (prefers-color-scheme:dark){ .qtab.on{color:#0e0f12} }
+  .qtab{display:block;text-align:left;white-space:normal;padding:8px 8px 9px}
+  .qtabtop{display:flex;align-items:baseline;justify-content:space-between;gap:4px}
+  .qtk{font-size:8.5px;font-weight:900;letter-spacing:.12em;opacity:.75}
+  .qtl{display:block;margin-top:2px;font-size:11.5px;font-weight:900;letter-spacing:-.03em;
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .qchap{display:flex;flex-direction:column;gap:2px;margin:2px 0 7px;padding:9px 11px;border-radius:11px;
+    background:var(--accentbg);border:1px solid var(--accentline)}
+  .qchap b{font-size:12.5px;font-weight:900;letter-spacing:-.02em;color:var(--accent)}
+  .qchap span{font-size:11.5px;line-height:1.45;color:var(--ink2)}
+  .fbwhy{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:5px}
+  .fbwhy li{display:grid;grid-template-columns:15px minmax(0,1fr);gap:6px;font-size:12px;line-height:1.5;color:var(--ink2)}
+  .fbwhy em{font-style:normal;font-family:Georgia,serif;font-weight:700;font-size:11.5px;text-align:center;color:var(--muted)}
+  .fbwhy li.yes{color:var(--ink)}
+  .fbwhy li.yes em{color:var(--ok)}
+  .fbwhy li.no em{color:var(--bad)}
   .qsec{font-size:9.5px;font-weight:900;letter-spacing:-.02em;color:var(--accent);background:var(--accentbg);
     border:1px solid var(--accentline);border-radius:5px;padding:1px 5px;line-height:1.5;white-space:nowrap;
     max-width:132px;overflow:hidden;text-overflow:ellipsis}
@@ -807,13 +822,10 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
     '</article>';
   }).join('');
 
-  /* ---------------- quiz: OX 4 + 객관식 3 + 듣기 3 ---------------- */
+  /* ---------------- quiz: 챕터(파트)별 구성 ----------------
+     PART 1·2·3 = 본문 1·2·3챕터. 각 파트 안에 OX·객관식·듣기가 빠지지 않고 들어 있다. */
   var QUIZ = D.quiz || [];
-  var OXQ = QUIZ.filter(function(q){ return q.type === 'ox'; });
-  var MCQ = QUIZ.filter(function(q){ return q.type === 'mc'; });
-  var LNQ = QUIZ.filter(function(q){ return q.type === 'listen'; });
   var QNO = {};
-  QUIZ.forEach(function(q, i){ QNO[q.id] = i + 1; });
 
   function mcAnswerIndex(q){
     if (typeof q.answer === 'number') return q.answer;
@@ -821,22 +833,41 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
     return i < 0 ? 0 : i;
   }
 
-  var SEC_LABEL = {};
-  (D.sections || []).forEach(function(sec){ if (sec && sec.name) SEC_LABEL[sec.name] = sec.badge || sec.name; });
-  function secBadge(q){
-    if (!q.section) return '';
-    return '<span class="qsec">' + esc(SEC_LABEL[q.section] || q.section) + '</span>';
-  }
+  var QP = [];
+  (function(){
+    var seen = {};
+    (D.sections || []).forEach(function(sec, si){
+      if (!sec || !sec.name || seen[sec.name]) return;
+      seen[sec.name] = 1;
+      var qs = QUIZ.filter(function(q){ return q.section === sec.name; });
+      if (!qs.length) return;
+      QP.push({ k: 'p' + (si + 1), n: QP.length + 1, sec: sec, qs: qs });
+    });
+    var rest = QUIZ.filter(function(q){ return !seen[q.section]; });
+    if (rest.length) QP.push({ k: 'px', n: QP.length + 1, sec: null, qs: rest });
+    QP.forEach(function(p){
+      p.qs.forEach(function(q, i){ QNO[q.id] = i + 1; });
+      var c = { ox: 0, mc: 0, listen: 0 };
+      p.qs.forEach(function(q){ if (c[q.type] != null) c[q.type]++; });
+      var bits = [];
+      if (c.ox) bits.push('OX ' + c.ox);
+      if (c.mc) bits.push('객관식 ' + c.mc);
+      if (c.listen) bits.push('듣기 ' + c.listen);
+      p.types = bits.join(' · ');
+      p.chip = p.sec ? (p.sec.badge || p.sec.name) : '기타';
+    });
+  })();
+
+  var LETTERS = ['A', 'B', 'C', 'D', 'E', 'F'];
 
   function mcHtml(q){
     var cs = q.choices || [];
-    var letters = ['A', 'B', 'C', 'D', 'E', 'F'];
     return '<article class="q mc" data-q="' + esc(q.id) + '">' +
-      '<div class="qhead"><span class="qnum">Q' + QNO[q.id] + '</span><span class="qtype">객관식</span>' + secBadge(q) + '<span class="qstate"></span></div>' +
+      '<div class="qhead"><span class="qnum">Q' + QNO[q.id] + '</span><span class="qtype">객관식</span><span class="qstate"></span></div>' +
       '<p class="qstmt">' + esc(q.question) + '</p>' +
       (q.questionKo ? '<p class="qstmtko">' + esc(q.questionKo) + '</p>' : '') +
       '<div class="mclist">' + cs.map(function(c, i){
-        return '<button class="mcbtn" type="button" data-mc="' + i + '"><em>' + letters[i] + '</em>' +
+        return '<button class="mcbtn" type="button" data-mc="' + i + '"><em>' + LETTERS[i] + '</em>' +
           '<span class="mct">' + esc(c) + '</span></button>';
       }).join('') + '</div>' +
       '<div class="fb" hidden></div>' +
@@ -845,7 +876,7 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
 
   function oxHtml(q){
     return '<article class="q ox" data-q="' + esc(q.id) + '">' +
-      '<div class="qhead"><span class="qnum">Q' + QNO[q.id] + '</span><span class="qtype">OX</span>' + secBadge(q) + '<span class="qstate"></span></div>' +
+      '<div class="qhead"><span class="qnum">Q' + QNO[q.id] + '</span><span class="qtype">OX</span><span class="qstate"></span></div>' +
       '<p class="qstmt">' + esc(q.statement) + '</p>' +
       '<div class="oxrow"><button class="oxbtn" type="button" data-ox="O" aria-label="O, 맞아요">O</button>' +
         '<button class="oxbtn" type="button" data-ox="X" aria-label="X, 틀려요">X</button></div>' +
@@ -855,15 +886,14 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
 
   function listenHtml(q){
     var cs = q.choices || [];
-    var letters = ['A', 'B', 'C', 'D', 'E', 'F'];
     return '<article class="q ln" data-q="' + esc(q.id) + '">' +
-      '<div class="qhead"><span class="qnum">Q' + QNO[q.id] + '</span><span class="qtype">듣기</span>' + secBadge(q) + '<span class="qstate"></span></div>' +
+      '<div class="qhead"><span class="qnum">Q' + QNO[q.id] + '</span><span class="qtype">듣기</span><span class="qstate"></span></div>' +
       '<div class="lnrow"><button class="lnplay" type="button" data-listen="' + esc(q.id) + '">🎧 문제 듣기</button>' +
         '<span class="lnhint">영어 문장을 듣고 답을 골라요 · 몇 번이든 다시 들을 수 있어요</span></div>' +
       '<p class="qstmt">' + esc(q.question || '') + '</p>' +
       (q.questionKo ? '<p class="qstmtko">' + esc(q.questionKo) + '</p>' : '') +
       '<div class="mclist">' + cs.map(function(c, i){
-        return '<button class="mcbtn" type="button" data-mc="' + i + '"><em>' + letters[i] + '</em>' +
+        return '<button class="mcbtn" type="button" data-mc="' + i + '"><em>' + LETTERS[i] + '</em>' +
           '<span class="mct">' + esc(c) + '</span></button>';
       }).join('') + '</div>' +
       '<div class="lnscript" hidden></div>' +
@@ -871,21 +901,25 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
     '</article>';
   }
 
-  var QP = [
-    { k: 'ox', label: 'PART 1 · OX', tip: 'O / X를 누르면 정답·한국어 해석·이유가 펼쳐져요', qs: OXQ },
-    { k: 'mc', label: 'PART 2 · 객관식', tip: '보기 하나를 고르면 바로 정답·해설이 펼쳐져요', qs: MCQ },
-    { k: 'ln', label: 'PART 3 · 듣기', tip: '🎧 문장을 듣고 답을 고르면 들려준 문장과 해석이 펼쳐져요', qs: LNQ }
-  ].filter(function(p){ return p.qs.length > 0; });
-
   var quizHtml =
     '<div class="qseg" id="qseg">' + QP.map(function(p, i){
-      return '<button type="button" class="qtab' + (i === 0 ? ' on' : '') + '" data-qpart="' + p.k + '">' +
-        p.label + ' <b><span data-qpc="' + p.k + '">0</span>/' + p.qs.length + '</b></button>';
+      return '<button type="button" class="qtab' + (i === 0 ? ' on' : '') + '" data-qpart="' + p.k + '"' +
+        (p.sec ? ' title="' + esc(p.sec.ko) + '"' : '') + '>' +
+        '<span class="qtabtop"><span class="qtk">PART ' + p.n + '</span>' +
+          '<b><span data-qpc="' + p.k + '">0</span>/' + p.qs.length + '</b></span>' +
+        '<span class="qtl">' + esc(p.chip) + '</span>' +
+      '</button>';
     }).join('') + '</div>' +
     QP.map(function(p, i){
       return '<div class="qbody' + (i === 0 ? ' on' : '') + '" data-qbody="' + p.k + '">' +
-        '<p class="qparttip">' + p.tip + '</p>' +
-        p.qs.map(p.k === 'ox' ? oxHtml : (p.k === 'mc' ? mcHtml : listenHtml)).join('') +
+        '<div class="qchap">' +
+          '<b>' + p.n + '챕터' + (p.sec ? ' · ' + esc(p.sec.name) : '') + '</b>' +
+          '<span>' + esc(p.sec ? p.sec.ko : '이 호의 나머지 문제') + '</span>' +
+        '</div>' +
+        '<p class="qparttip">이 파트 ' + p.qs.length + '문항 · ' + p.types + ' — 챕터마다 빠지지 않고 나와요</p>' +
+        p.qs.map(function(q){
+          return q.type === 'ox' ? oxHtml(q) : (q.type === 'mc' ? mcHtml(q) : listenHtml(q));
+        }).join('') +
       '</div>';
     }).join('');
 
@@ -1727,7 +1761,12 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
         fbEl.hidden = false;
         var lab = String.fromCharCode(65 + ansIdx);
         fbEl.innerHTML = '<b class="fbv">' + (good ? '⭕ 정답이에요! (' + lab + ')' : '❌ 아쉬워요! 정답은 ' + lab + '예요') + '</b>' +
-          (q.expl ? '<p class="fbr"><span class="fblab">이유 · 해설</span>' + esc(q.expl) + '</p>' : '');
+          (q.expl ? '<p class="fbr"><span class="fblab">이유 · 해설</span>' + esc(q.expl) + '</p>' : '') +
+          (q.why && q.why.length ? '<ul class="fbwhy">' + q.why.map(function(w, i){
+            var yes = (i === ansIdx);
+            return '<li class="' + (yes ? 'yes' : 'no') + '"><em>' + LETTERS[i] + '</em><span>' +
+              (yes ? '✓ ' : '✗ ') + esc(w) + '</span></li>';
+          }).join('') + '</ul>' : '');
         var scEl = el.querySelector('.lnscript');
         if (scEl && q.type === 'listen') {
           scEl.innerHTML = '<span class="lnhd">🎧 들려준 문장</span>' +
