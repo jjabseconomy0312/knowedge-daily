@@ -76,7 +76,7 @@
   .legend b{font-weight:800;color:var(--ink)}
 
   /* ---------- tabs ---------- */
-  .tabs{position:sticky;top:0;z-index:20;display:flex;gap:4px;margin:14px -2px 0;padding:8px 2px;background:var(--bg)}
+  .tabs{position:sticky;top:52px;z-index:20;display:flex;gap:4px;margin:14px -2px 0;padding:8px 2px;background:var(--bg)}
   .tab{flex:1 1 0;min-width:0;border:1px solid var(--line);background:var(--card);color:var(--ink2);
     font-family:inherit;font-size:11px;font-weight:700;letter-spacing:-.04em;padding:10px 4px;border-radius:12px;cursor:pointer;
     white-space:nowrap;overflow:hidden;text-overflow:ellipsis;transition:background .15s,color .15s,border-color .15s}
@@ -571,10 +571,27 @@
     #panel-quiz .q{max-width:760px}
     .scorebar{max-width:760px}
   }
+  /* ---------- 날짜 전환: 2일 전 · 어제 · 오늘 ---------- */
+  .daybar{position:sticky;top:0;z-index:30;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;
+    height:52px;box-sizing:border-box;padding:7px 0 0;background:var(--bg)}
+  .dbtn{display:flex;align-items:center;justify-content:center;gap:5px;min-width:0;height:38px;
+    border:1px solid var(--line);background:var(--card);color:var(--ink2);font-family:inherit;
+    font-size:11.5px;font-weight:800;letter-spacing:-.03em;padding:0 6px;border-radius:11px;cursor:pointer;
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis;transition:background .15s,color .15s,border-color .15s}
+  .dbtn:active{transform:scale(.98)}
+  .dbtn .dd{font-weight:700;color:var(--muted);font-variant-numeric:tabular-nums}
+  .dbtn .dck{font-size:10px;line-height:1}
+  .dbtn.on{background:var(--navy);color:var(--bg);border-color:var(--navy)}
+  .dbtn.on .dd{color:var(--bg);opacity:.75}
+  @media (prefers-color-scheme:dark){ .dbtn.on{color:#0e0f12} }
+  .dbtn.claimed{border-color:var(--ok)}
 </style>
 </head>
 <body>
-<div class="wrap" id="app"><div class="loading">불러오는 중…</div></div>
+<div class="wrap">
+<div class="daybar" id="daybar" role="tablist" aria-label="공부할 날짜"></div>
+<div id="app"><div class="loading">불러오는 중…</div></div>
+</div>
 
 <script src="data.js"></script>
 <script>
@@ -587,15 +604,18 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
 <script>
 (function(){
   'use strict';
-  var D = window.TK_DATA;
+  var ROOT = window.TK_DATA;
   var app = document.getElementById('app');
-  if (!D || !D.issue) {
+  var daybar = document.getElementById('daybar');
+  var DAYS = [];
+  if (ROOT && ROOT.issues && ROOT.issues.length) DAYS = ROOT.issues.slice();
+  else if (ROOT && ROOT.issue) DAYS = [{ issue: ROOT.issue, sections: ROOT.sections, vocab: ROOT.vocab, glossary: ROOT.glossary, quiz: ROOT.quiz }];
+  DAYS = DAYS.filter(function(d){ return d && d.issue && d.issue.date; });
+  DAYS.sort(function(a, b){ return a.issue.date < b.issue.date ? -1 : (a.issue.date > b.issue.date ? 1 : 0); });
+  if (!DAYS.length) {
     app.innerHTML = '<div class="loading">학습 데이터를 불러오지 못했어요.<br>잠시 뒤 다시 열어 주세요.</div>';
     return;
   }
-
-  var ISSUE = D.issue;
-  var P = 'tk.' + ISSUE.date + '.';
 
   function esc(s){
     return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){
@@ -607,6 +627,91 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
   function lsDel(k){ try { localStorage.removeItem(k); } catch(e){} }
   function ssGet(k){ try { return sessionStorage.getItem(k); } catch(e){ return null; } }
   function ssSet(k,v){ try { sessionStorage.setItem(k,v); } catch(e){} }
+  function toNum(v){ var n = parseInt(v, 10); return isFinite(n) && n > 0 ? n : 0; }
+  function pad2d(n){ return (n < 10 ? '0' : '') + n; }
+  function wonText(n){ return n.toLocaleString('ko-KR') + '원'; }
+  function seoulToday(){
+    try { return new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Seoul' }); }
+    catch(e) {
+      var d = new Date();
+      return d.getFullYear() + '-' + pad2d(d.getMonth() + 1) + '-' + pad2d(d.getDate());
+    }
+  }
+  function todayStr(){ return seoulToday(); }
+  function dayShort(date){
+    var p = String(date || '').split('-');
+    return p.length === 3 ? (parseInt(p[1], 10) + '/' + parseInt(p[2], 10)) : String(date || '');
+  }
+  function relLabel(date){
+    var a = Date.parse(todayStr() + 'T00:00:00Z');
+    var b = Date.parse(String(date) + 'T00:00:00Z');
+    var n = Math.round((a - b) / 86400000);
+    if (n === 0) return '오늘';
+    if (n === 1) return '어제';
+    if (n === 2) return '2일 전';
+    if (n > 2) return n + '일 전';
+    return date;
+  }
+
+  /* 날짜를 바꿀 때마다 mount()가 다시 그린다. 화면 밖(document)에 거는 감시자는 매번 걷어 낸다. */
+  var docHandlers = [];
+  function onDoc(type, fn){ docHandlers.push([type, fn]); document.addEventListener(type, fn); }
+  function clearDoc(){
+    for (var i = 0; i < docHandlers.length; i++) document.removeEventListener(docHandlers[i][0], docHandlers[i][1]);
+    docHandlers = [];
+  }
+  var stopCurrent = function(){};
+  var voiceNoteCurrent = function(){};
+  var activeDate = '';
+
+  function dayByDate(dt){
+    for (var i = 0; i < DAYS.length; i++) if (DAYS[i].issue.date === dt) return DAYS[i];
+    return null;
+  }
+  function renderBar(){
+    if (!daybar) return;
+    daybar.innerHTML = DAYS.map(function(d){
+      var iss = d.issue, on = iss.date === activeDate;
+      var done = toNum(lsGet('tk.mission.day.' + iss.date)) > 0;
+      return '<button class="dbtn' + (on ? ' on' : '') + (done ? ' claimed' : '') + '" type="button" role="tab" aria-selected="' + (on ? 'true' : 'false') + '" data-day="' + esc(iss.date) + '">' +
+        '<span class="dl">' + esc(relLabel(iss.date)) + '</span>' +
+        '<span class="dd">' + esc(dayShort(iss.date)) + '</span>' +
+        (done ? '<span class="dck" aria-hidden="true">✅</span>' : '') +
+      '</button>';
+    }).join('');
+  }
+  function pickActive(){
+    var saved = ssGet('tk.day');
+    for (var i = 0; i < DAYS.length; i++) if (DAYS[i].issue.date === saved) return saved;
+    var t = todayStr();
+    for (var j = DAYS.length - 1; j >= 0; j--) if (DAYS[j].issue.date === t) return t;
+    return DAYS[DAYS.length - 1].issue.date;
+  }
+  function switchDay(dt){
+    if (!dt || dt === activeDate) return;
+    var d = dayByDate(dt);
+    if (!d) return;
+    activeDate = dt;
+    ssSet('tk.day', dt);
+    stopCurrent();
+    mount(d);
+    renderBar();
+    try { window.scrollTo(0, 0); } catch(e){}
+  }
+  if (daybar) daybar.addEventListener('click', function(e){
+    var b = e.target && e.target.closest ? e.target.closest('[data-day]') : null;
+    if (!b) return;
+    switchDay(b.getAttribute('data-day'));
+  });
+
+  function mount(dayObj){
+  clearDoc();
+  var D = dayObj;
+  var ISSUE = dayObj.issue;
+  var P = 'tk.' + ISSUE.date + '.';
+  var IS_TODAY = ISSUE.date === todayStr();
+  function dayName(){ return IS_TODAY ? '오늘' : relLabel(ISSUE.date); }
+
 
   /* ---------------- build flat list ---------------- */
   var flat = [];
@@ -716,11 +821,8 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
     return i < 0 ? 0 : i;
   }
 
-  var SEC_LABEL = {
-    'The story': '📺 BBC 150파운드',
-    'The other story': '🤑 비트코인',
-    'Two more things': '🇨🇭 스위스'
-  };
+  var SEC_LABEL = {};
+  (D.sections || []).forEach(function(sec){ if (sec && sec.name) SEC_LABEL[sec.name] = sec.badge || sec.name; });
   function secBadge(q){
     if (!q.section) return '';
     return '<span class="qsec">' + esc(SEC_LABEL[q.section] || q.section) + '</span>';
@@ -901,7 +1003,7 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
       '<div class="scorebar"><span>지금까지 정답</span><span><b id="scorev">0</b> / ' + QUIZ.length + '</span></div>' +
       quizHtml +
       '<div class="finishslot"></div>' +
-      '<div class="pfoot"><button class="reset" id="reset">오늘 기록 초기화</button></div>' +
+      '<div class="pfoot"><button class="reset" id="reset">' + (IS_TODAY ? '오늘' : '이 날짜') + ' 기록 초기화</button></div>' +
     '</section>' +
     '<section class="panel" id="panel-mission">' +
       missionCardHtml +
@@ -946,7 +1048,7 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
     var chip = document.getElementById('mchiptx');
     if (chip) {
       var sN = missionStreak().n;
-      chip.textContent = '오늘 미션 ' + pct + '% · 연속 ' + sN + '일 · 보상 보기';
+      chip.textContent = dayName() + ' 미션 ' + pct + '% · 연속 ' + sN + '일 · 보상 보기';
     }
     QP.forEach(function(p){
       var cel = document.querySelector('[data-qpc="' + p.k + '"]');
@@ -960,7 +1062,7 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
       if (h < flat.length) left.push('듣기 ' + (flat.length - h) + '문장');
       if (v < D.vocab.length) left.push('단어 ' + (D.vocab.length - v) + '개');
       if (qDone < QUIZ.length) left.push('문제 ' + (QUIZ.length - qDone) + '문항');
-      msEl.textContent = pct >= 100 ? '오늘 학습 100% · 완주! 🏁' : ('오늘 학습 ' + pct + '% · 남은 것: ' + (left.join(' · ') || '없음'));
+      msEl.textContent = pct >= 100 ? (dayName() + ' 학습 100% · 완주! 🏁') : (dayName() + ' 학습 ' + pct + '% · 남은 것: ' + (left.join(' · ') || '없음'));
     }
     renderMission();
     saveToday();
@@ -1279,7 +1381,7 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
   });
   if (stopBtn) stopBtn.addEventListener('click', stopAll);
 
-  document.addEventListener('click', function(e){
+  onDoc('click', function(e){
     var spk = e.target.closest ? e.target.closest('[data-play]') : null;
     if (spk) {
       e.stopPropagation();
@@ -1307,12 +1409,7 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
 
   voiceNote();
   setPlayBtn();
-  if (speechOk) {
-    try {
-      if (typeof synth.addEventListener === 'function') synth.addEventListener('voiceschanged', voiceNote);
-      else synth.onvoiceschanged = voiceNote;
-    } catch(e){ /* 음성 목록을 못 읽어도 학습은 그대로 */ }
-  }
+  voiceNoteCurrent = voiceNote;
 
   /* ---------------- vocab: 외움 / 미암기 ---------------- */
   var vocabFilter = ssGet('tk.vfilter') || 'all';
@@ -1720,7 +1817,7 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
     try {
       var f = finishState();
       if (!f.done) return;   /* 아무것도 하지 않고 열어 본 날은 학습일로 치지 않음 */
-      var k = dayKeyOffset(0);
+      var k = ISSUE.date;
       var prev = DAYS[k];
       if (prev && prev.pct === f.pct && prev.done === f.done && prev.ok === f.ok && prev.qTotal === f.qTotal) return;
       DAYS[k] = { pct: f.pct, done: f.done, total: f.total, ok: f.ok, qTotal: f.qTotal, at: new Date().toISOString() };
@@ -1728,22 +1825,31 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
     } catch(e){}
   }
 
+  function dayActive(k){
+    var r = DAYS[k];
+    if (r && r.pct > 0) return true;
+    return toNum(lsGet('tk.mission.day.' + k)) > 0;
+  }
   function streakInfo(){
     var today = dayKeyOffset(0);
-    var t = DAYS[today];
-    var on = !!(t && t.pct > 0);
+    var on = dayActive(today);
     var n = 0, i = on ? 0 : -1, guard = 0;
     while (guard++ < 500) {
-      var r = DAYS[dayKeyOffset(i)];
-      if (r && r.pct > 0) { n++; i--; } else break;
+      if (dayActive(dayKeyOffset(i))) { n++; i--; } else break;
     }
     return { n: n, today: on };
   }
 
   function studyDayCount(){
-    var n = 0;
-    Object.keys(DAYS).forEach(function(k){ if (DAYS[k] && DAYS[k].pct > 0) n++; });
-    return n;
+    var seen = {};
+    Object.keys(DAYS).forEach(function(k){ if (DAYS[k] && DAYS[k].pct > 0) seen[k] = 1; });
+    try {
+      for (var i = 0; i < localStorage.length; i++) {
+        var mk = localStorage.key(i);
+        if (mk && mk.indexOf('tk.mission.day.') === 0 && toNum(localStorage.getItem(mk)) > 0) seen[mk.slice(16)] = 1;
+      }
+    } catch(e){}
+    return Object.keys(seen).length;
   }
 
   function renderRecord(){
@@ -1849,12 +1955,12 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
   if (resetBtn) {
     var armed = false;
     resetBtn.addEventListener('click', function(){
-      if (!armed) { armed = true; resetBtn.textContent = '한 번 더 누르면 오늘 기록이 지워져요'; return; }
+      if (!armed) { armed = true; resetBtn.textContent = '한 번 더 누르면 이 날짜 기록이 지워져요'; return; }
       flat.forEach(function(s,i){ lsDel(P + 'h.' + i); });
       D.vocab.forEach(function(v){ lsDel(P + 'v.' + v.id); });
       QUIZ.forEach(function(q){ lsDel(P + 'q.' + q.id); lsDel(P + 's.' + q.id); });
       heard = {}; checkedV = {}; quizState = {};
-      try { delete DAYS[dayKeyOffset(0)]; lsSet(DAYS_KEY, JSON.stringify(DAYS)); } catch(e){}
+      try { delete DAYS[ISSUE.date]; lsSet(DAYS_KEY, JSON.stringify(DAYS)); } catch(e){}
       location.reload();
     });
   }
@@ -1863,29 +1969,28 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
   var M_BAL_KEY = 'tk.mission.bal';
   var M_COUPON_KEY = 'tk.mission.coupons';
   var M_DAY_PREFIX = 'tk.mission.day.';
-  var M_DONE_KEY = 'tk.mission.done.' + ISSUE.slug;
+  var M_DONE_KEY = 'tk.mission.done.' + ISSUE.date;
+  var M_DONE_KEY_OLD = 'tk.mission.done.' + ISSUE.slug;
   var M_GOAL = 5000;
   var M_UNIT = 1000;
 
-  function toNum(v){ var n = parseInt(v, 10); return isFinite(n) && n > 0 ? n : 0; }
-  function pad2d(n){ return (n < 10 ? '0' : '') + n; }
-  function wonText(n){ return n.toLocaleString('ko-KR') + '원'; }
-
-  function seoulToday(){
-    try { return new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Seoul' }); }
-    catch(e) {
-      var d = new Date();
-      return d.getFullYear() + '-' + pad2d(d.getMonth() + 1) + '-' + pad2d(d.getDate());
-    }
-  }
 
   var mBal = toNum(lsGet(M_BAL_KEY));
   var mCoupons = toNum(lsGet(M_COUPON_KEY));
-  var mClaimed = lsGet(M_DONE_KEY) === '1';
+  var mClaimed = lsGet(M_DONE_KEY) === '1' || lsGet(M_DONE_KEY_OLD) === '1';
   var couponArmed = false;
   var TODAY_KEY = seoulToday();
   var calY = parseInt(TODAY_KEY.slice(0, 4), 10);
   var calM = parseInt(TODAY_KEY.slice(5, 7), 10);
+
+  /* 예전 버전은 성공 날짜를 늘 '오늘'로 저장했다 → 이 호의 날짜(tk.mission.day.<호 날짜>)로 옮겨 준다 */
+  if (lsGet(M_DONE_KEY) !== '1' && lsGet(M_DONE_KEY_OLD) === '1') {
+    lsSet(M_DONE_KEY, '1');
+    if (!toNum(lsGet(M_DAY_PREFIX + ISSUE.date))) {
+      if (ISSUE.date !== TODAY_KEY && toNum(lsGet(M_DAY_PREFIX + TODAY_KEY)) > 0) lsDel(M_DAY_PREFIX + TODAY_KEY);
+      lsSet(M_DAY_PREFIX + ISSUE.date, String(M_UNIT));
+    }
+  }
 
   function missionAll(){
     if (!flat.length || !D.vocab.length || !QUIZ.length) return false;
@@ -1946,7 +2051,7 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
     if (mClaimed) return;
     mClaimed = true;
     lsSet(M_DONE_KEY, '1');
-    lsSet(M_DAY_PREFIX + TODAY_KEY, String(M_UNIT));
+    lsSet(M_DAY_PREFIX + ISSUE.date, String(M_UNIT));
     mBal += M_UNIT;
     lsSet(M_BAL_KEY, String(mBal));
   }
@@ -1955,7 +2060,7 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
     if (!box) return;
     var s = missionStreak();
     var items = [];
-    if (mClaimed) items.push({ body: NOTIFY.today, title: '🎉 오늘 미션 성공! 보호자에게 알려 주세요' });
+    if (mClaimed) items.push({ body: NOTIFY.today, title: '🎉 ' + dayName() + ' 미션 성공! 보호자에게 알려 주세요' });
     if (s.n >= 5 && lsGet('tk.mission.r5.' + s.start) !== '1') items.push({ body: NOTIFY.r5, title: '🏪 5일 연속 쿠폰 달성!' });
     if (s.n >= 30 && lsGet('tk.mission.r30.' + s.start) !== '1') items.push({ body: NOTIFY.r30, title: '🎮 30일 연속 쿠폰 달성!' });
     if (!items.length) { box.innerHTML = ''; return; }
@@ -2079,15 +2184,15 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
       if (mClaimed) {
         btn.className = 'mbtn done';
         btn.disabled = true;
-        btn.textContent = '🎉 오늘 미션 자동 달성! +1,000원 적립됐어요';
+        btn.textContent = '🎉 ' + dayName() + ' 미션 자동 달성! +1,000원 적립됐어요';
       } else if (missionAll()) {
         btn.className = 'mbtn ready';
         btn.disabled = false;
-        btn.textContent = '🎉 오늘 미션 성공! +1,000원 받기';
+        btn.textContent = '🎉 ' + dayName() + ' 미션 성공! +1,000원 받기';
       } else {
         btn.className = 'mbtn';
         btn.disabled = true;
-        btn.textContent = '🎯 오늘 미션을 모두 끝내면 1,000원!';
+        btn.textContent = '🎯 ' + dayName() + ' 미션을 모두 끝내면 1,000원!';
       }
     }
     var box = document.getElementById('couponbox');
@@ -2099,6 +2204,7 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
     renderStreak();
     renderRecordList();
     renderNotify();
+    renderBar();
   }
 
   /* ---------------- 미션 달력: 성공한 날에 🎉 도장 ---------------- */
@@ -2132,7 +2238,7 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
       (calY === parseInt(TODAY_KEY.slice(0, 4), 10) && calM >= parseInt(TODAY_KEY.slice(5, 7), 10));
   }
 
-  document.addEventListener('click', function(e){
+  onDoc('click', function(e){
     if (!e.target || !e.target.closest) return;
     var goTab = e.target.closest('[data-goto]');
     if (goTab) {
@@ -2224,6 +2330,16 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
     var st2 = document.querySelector('.tab[data-tab="' + savedTab + '"]');
     if (st2) st2.click();
   }
+  stopCurrent = stopAll;
+  }
+
+  /* ---------------- 첫 화면 · 날짜 전환 ---------------- */
+  if (window.speechSynthesis && typeof window.speechSynthesis.addEventListener === 'function') {
+    try { window.speechSynthesis.addEventListener('voiceschanged', function(){ voiceNoteCurrent(); }); } catch(e){}
+  }
+  activeDate = pickActive();
+  renderBar();
+  mount(dayByDate(activeDate));
 })();
 </script>
 </body>
