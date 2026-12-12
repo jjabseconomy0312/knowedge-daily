@@ -409,6 +409,22 @@
   .cday.win .num{position:absolute;top:2px;left:0;right:0;text-align:center;font-size:9px;color:var(--accent);opacity:.75}
   .cday .stamp{font-size:16px;line-height:1}
   .csub{margin:10px 0 0;font-size:11.5px;line-height:1.5;color:var(--muted);text-align:center}
+  .cday .dayn{font-size:11px;opacity:.8}
+  .cday.miss{background:transparent;border-color:var(--line2)}
+  .cday.miss .misdash{font-size:13px;color:var(--line);font-weight:400}
+  /* 1~30 연속 스탬프 보드 */
+  .sboard{display:grid;grid-template-columns:repeat(6,1fr);gap:5px;margin-top:11px}
+  .sbc{position:relative;aspect-ratio:1/1;border-radius:9px;background:var(--card2);border:1px solid var(--line);
+    display:flex;align-items:center;justify-content:center;font-family:Georgia,serif;font-size:11px;font-weight:700;color:var(--muted);font-variant-numeric:tabular-nums}
+  .sbc.on{background:var(--navy);border-color:var(--navy);color:var(--bg)}
+  .sbc.milestone{border-color:var(--accentline);box-shadow:inset 0 0 0 1px var(--accentline)}
+  .sbc.milestone .sbn{color:var(--accent);font-weight:900}
+  .sbc.on .sbn{color:inherit}
+  .sbc.on .sbk{display:block}
+  .sbc .sbk{display:none;position:absolute;right:1px;bottom:0;font-size:9px;line-height:1}
+  .sbc .sbmk{position:absolute;right:1px;top:0;font-size:8.5px;line-height:1;opacity:.85}
+  .sbm{display:flex;gap:9px;flex-wrap:wrap;margin-top:8px;font-size:10.5px;font-weight:700;color:var(--muted)}
+  .sbm b{color:var(--accent)}
   .cdow,.cgrid{max-width:440px;margin-left:auto;margin-right:auto}
   @media (min-width:900px){ .stage,.mission,.calendar,.streakcard,.mrecord{max-width:760px} .mstats{grid-template-columns:repeat(4,1fr)} }
 
@@ -717,6 +733,8 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
     '<section class="streakcard">' +
       '<div class="shero"><span class="sflame">🔥</span><span class="sdays"><b id="sdays">0</b>일 연속 성공 중!</span></div>' +
       '<p class="ssub" id="ssub">오늘 미션을 모두 끝내면 1일째예요.</p>' +
+      '<div class="sboard" id="sboard"></div>' +
+      '<p class="sbm"><span><b>5</b> 🏪 편의점 5천원</span><span><b>30</b> 🎮 현질 1만원</span></p>' +
       '<div class="sreward">' +
         '<div class="srhead"><span class="sremoji">🏪</span><span class="srtitle">5일 연속</span><span class="srbadge">편의점 5,000원 쿠폰</span></div>' +
         '<div class="srtrack"><div class="srfill" id="srfill5"></div></div>' +
@@ -1774,6 +1792,18 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
   function renderStreak(){
     var s = missionStreak();
     var d = document.getElementById('sdays'); if (d) d.textContent = s.n;
+    var bd = document.getElementById('sboard');
+    if (bd) {
+      var cells = '';
+      for (var i = 1; i <= 30; i++) {
+        var on = i <= s.n;
+        var mk = i === 5 ? '🏪' : (i === 30 ? '🎮' : '');
+        cells += '<div class="sbc' + (on ? ' on' : '') + (mk ? ' milestone' : '') + '">' +
+          '<span class="sbn">' + i + '</span><span class="sbk">🎉</span>' +
+          (mk ? '<span class="sbmk">' + mk + '</span>' : '') + '</div>';
+      }
+      bd.innerHTML = cells;
+    }
     var sub = document.getElementById('ssub');
     if (sub) sub.textContent = s.n === 0
       ? '오늘 미션을 모두 끝내면 1일째예요.'
@@ -1903,16 +1933,18 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
     for (d = 1; d <= daysIn; d++) {
       var key = calY + '-' + pad2d(calM) + '-' + pad2d(d);
       var got = toNum(lsGet(M_DAY_PREFIX + key)) > 0;
+      var past = key < TODAY_KEY;
       if (got) wins++;
-      html += '<div class="cday' + (got ? ' win' : '') + (key === TODAY_KEY ? ' today' : '') + '">' +
-        '<span class="num">' + d + '</span>' + (got ? '<span class="stamp">🎉</span>' : '') + '</div>';
+      html += '<div class="cday' + (got ? ' win' : (past ? ' miss' : '')) + (key === TODAY_KEY ? ' today' : '') + '">' +
+        (got ? '<span class="num">' + d + '</span><span class="stamp">✅</span>'
+             : (past ? '<span class="misdash">—</span>' : '<span class="dayn">' + d + '</span>')) + '</div>';
     }
     grid.innerHTML = html;
     mon.textContent = calY + '년 ' + calM + '월';
     if (sub) {
       sub.textContent = wins > 0
-        ? ('이번 달 성공 ' + wins + '일 · ' + wonText(wins * M_UNIT) + ' 적립 🎉')
-        : '이번 달은 아직 성공한 날이 없어요. 오늘 미션에 도전해 보세요!';
+        ? ('이번 달 성공 ' + wins + '일 · ✅ 달성 / — 미달성')
+        : '이번 달은 아직 성공한 날이 없어요. ✅ 도장을 모아 보세요!';
     }
     var nextBtn = document.getElementById('cnext');
     if (nextBtn) nextBtn.disabled = (calY > parseInt(TODAY_KEY.slice(0, 4), 10)) ||
