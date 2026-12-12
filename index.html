@@ -318,6 +318,19 @@
   .selfcheck button.on{background:var(--ok);border-color:var(--ok);color:#fff}
   .selfcheck button.on.again{background:var(--warn);border-color:var(--warn);color:#fff}
   .selfcheck button[data-self="again"].on{background:var(--warn);border-color:var(--warn);color:#fff}
+  /* 객관식 4지선다 */
+  .mclist{display:grid;gap:7px;margin-top:12px}
+  .mcbtn{display:grid;grid-template-columns:20px minmax(0,1fr);gap:9px;align-items:start;text-align:left;width:100%;
+    border:1.5px solid var(--line);background:var(--card2);color:var(--ink);font-family:inherit;font-size:14px;line-height:1.5;
+    letter-spacing:-.01em;padding:11px 12px;border-radius:12px;cursor:pointer;transition:transform .1s,background .15s,border-color .15s,color .15s}
+  .mcbtn:active{transform:scale(.99)}
+  .mcbtn em{font-style:normal;font-family:Georgia,serif;font-weight:700;font-size:13px;color:var(--accent);text-align:center;line-height:1.5}
+  .mcbtn .mct{min-width:0}
+  .mcbtn.right{background:var(--ok);border-color:var(--ok)}
+  .mcbtn.right,.mcbtn.right em{color:#fff}
+  .mcbtn.wrong{background:var(--bad);border-color:var(--bad)}
+  .mcbtn.wrong,.mcbtn.wrong em{color:#fff}
+  .mcbtn.dim{opacity:.45}
   @media (max-width:420px){ .tab{font-size:10px;letter-spacing:-.06em;padding:10px 2px} }
 
 
@@ -573,12 +586,34 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
     '</article>';
   }).join('');
 
-  /* ---------------- quiz: 객관식 OX 3 + 간단 서술식 5 ---------------- */
+  /* ---------------- quiz: OX 3 + 객관식 4 + 서술 1 ---------------- */
   var QUIZ = D.quiz || [];
   var OXQ = QUIZ.filter(function(q){ return q.type === 'ox'; });
-  var SHQ = QUIZ.filter(function(q){ return q.type !== 'ox'; });
+  var MCQ = QUIZ.filter(function(q){ return q.type === 'mc'; });
+  var SHQ = QUIZ.filter(function(q){ return q.type !== 'ox' && q.type !== 'mc'; });
   var QNO = {};
   QUIZ.forEach(function(q, i){ QNO[q.id] = i + 1; });
+
+  function mcAnswerIndex(q){
+    if (typeof q.answer === 'number') return q.answer;
+    var i = (q.choices || []).indexOf(q.answer);
+    return i < 0 ? 0 : i;
+  }
+
+  function mcHtml(q){
+    var cs = q.choices || [];
+    var letters = ['A', 'B', 'C', 'D', 'E', 'F'];
+    return '<article class="q mc" data-q="' + esc(q.id) + '">' +
+      '<div class="qhead"><span class="qnum">Q' + QNO[q.id] + '</span><span class="qtype">객관식</span><span class="qstate"></span></div>' +
+      '<p class="qstmt">' + esc(q.question) + '</p>' +
+      (q.questionKo ? '<p class="qstmtko">' + esc(q.questionKo) + '</p>' : '') +
+      '<div class="mclist">' + cs.map(function(c, i){
+        return '<button class="mcbtn" type="button" data-mc="' + i + '"><em>' + letters[i] + '</em>' +
+          '<span class="mct">' + esc(c) + '</span></button>';
+      }).join('') + '</div>' +
+      '<div class="fb" hidden></div>' +
+    '</article>';
+  }
 
   function oxHtml(q){
     return '<article class="q ox" data-q="' + esc(q.id) + '">' +
@@ -606,8 +641,9 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
   }
 
   var quizHtml =
-    (OXQ.length ? '<div class="parthead"><span>PART 1</span>객관식 OX ' + OXQ.length + '문제<small>O / X를 누르면 정답·한국어 해석·이유가 펼쳐져요</small></div>' + OXQ.map(oxHtml).join('') : '') +
-    (SHQ.length ? '<div class="parthead"><span>PART 2</span>간단 서술식 ' + SHQ.length + '문제<small>한 줄로 답하고 정답과 비교</small></div>' + SHQ.map(shortHtml).join('') : '');
+    (OXQ.length ? '<div class="parthead"><span>PART 1</span>OX 퀴즈 ' + OXQ.length + '문제<small>O / X를 누르면 정답·한국어 해석·이유가 펼쳐져요</small></div>' + OXQ.map(oxHtml).join('') : '') +
+    (MCQ.length ? '<div class="parthead"><span>PART 2</span>객관식 4지선다 ' + MCQ.length + '문제<small>보기 하나를 고르면 정답·해설이 펼쳐져요</small></div>' + MCQ.map(mcHtml).join('') : '') +
+    (SHQ.length ? '<div class="parthead"><span>PART 3</span>간단 서술식 ' + SHQ.length + '문제<small>한 줄로 답하고 정답과 비교</small></div>' + SHQ.map(shortHtml).join('') : '');
 
   /* 사용자 요청: ‘오늘의 5분 핵심 브리핑’ 섹션은 화면에서 그리지 않는다. */
 
@@ -1143,7 +1179,7 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
   }
 
 
-  /* ---------------- quiz: OX 즉시 채점 + 서술식 자기 채점 ---------------- */
+  /* ---------------- quiz: OX·객관식 즉시 채점 + 서술식 자기 채점 ---------------- */
   function setQState(id, st){
     quizState[id] = st;
     lsSet(P + 'q.' + id, st);
@@ -1188,6 +1224,39 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
           st = pick === q.answer ? 'ok' : 'no';
           setQState(q.id, st);
           paintOx(pick);
+        });
+      });
+      return;
+    }
+
+    if (q.type === 'mc') {
+      var ansIdx = mcAnswerIndex(q);
+      var mcBtns = [].slice.call(el.querySelectorAll('[data-mc]'));
+      function paintMc(chosen){
+        mcBtns.forEach(function(b){
+          var bi = parseInt(b.getAttribute('data-mc'), 10);
+          b.classList.remove('right', 'wrong', 'dim');
+          if (bi === ansIdx) b.classList.add('right');
+          else if (chosen >= 0) b.classList.add(bi === chosen ? 'wrong' : 'dim');
+          b.disabled = true;
+        });
+        var good = (st === 'ok');
+        el.classList.add(good ? 'ok' : 'reveal');
+        stateEl.textContent = good ? '정답' : '오답';
+        fbEl.className = 'fb ' + (good ? 'good' : 'bad');
+        fbEl.hidden = false;
+        var lab = String.fromCharCode(65 + ansIdx);
+        fbEl.innerHTML = '<b class="fbv">' + (good ? '⭕ 정답이에요! (' + lab + ')' : '❌ 아쉬워요! 정답은 ' + lab + '예요') + '</b>' +
+          (q.expl ? '<p class="fbr"><span class="fblab">이유 · 해설</span>' + esc(q.expl) + '</p>' : '');
+      }
+      if (st) paintMc(-1);
+      mcBtns.forEach(function(b){
+        b.addEventListener('click', function(){
+          if (b.disabled) return;
+          var pick = parseInt(b.getAttribute('data-mc'), 10);
+          st = pick === ansIdx ? 'ok' : 'no';
+          setQState(q.id, st);
+          paintMc(pick);
         });
       });
       return;
