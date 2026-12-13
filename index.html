@@ -879,7 +879,7 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
     } else {
       panelTop = docOffsetY(tabsEl) + tabsH;
     }
-    var y = panelTop - (tabsH || 0) - daybarHeight() - 6;   /* 6px는 탭 바 밑 그림자·여백 */
+    var y = panelTop - (tabsH || 0) - daybarHeight() - 12;  /* 12px: 탭 바 아래 숨 쉴 여백 */
     return Math.max(0, Math.round(y));
   }
   function scrollPageTop(){
