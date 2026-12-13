@@ -1010,7 +1010,6 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
     return '<article class="q mc" data-q="' + esc(q.id) + '">' +
       '<div class="qhead"><span class="qnum">Q' + QNO[q.id] + '</span><span class="qtype">객관식</span><span class="qstate"></span></div>' +
       '<p class="qstmt">' + esc(q.question) + '</p>' +
-      (q.questionKo ? '<p class="qstmtko">' + esc(q.questionKo) + '</p>' : '') +
       '<div class="mclist">' + cs.map(function(c, i){
         return '<button class="mcbtn" type="button" data-mc="' + i + '"><em>' + LETTERS[i] + '</em>' +
           '<span class="mct">' + esc(c) + '</span></button>';
@@ -1036,7 +1035,6 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
       '<div class="lnrow"><button class="lnplay" type="button" data-listen="' + esc(q.id) + '">🎧 문제 듣기</button>' +
         '<span class="lnhint">영어 문장을 듣고 답을 골라요 · 몇 번이든 다시 들을 수 있어요</span></div>' +
       '<p class="qstmt">' + esc(q.question || '') + '</p>' +
-      (q.questionKo ? '<p class="qstmtko">' + esc(q.questionKo) + '</p>' : '') +
       '<div class="mclist">' + cs.map(function(c, i){
         return '<button class="mcbtn" type="button" data-mc="' + i + '"><em>' + LETTERS[i] + '</em>' +
           '<span class="mct">' + esc(c) + '</span></button>';
@@ -1120,7 +1118,7 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
       '<ul class="mlog" id="mlog"></ul>' +
     '</section>';
 
-  /* ---------------- 🎧 듣기 평가: 최대 3분 트랙 + 토플형 문항 (미션과 연결하지 않는다) ---------------- */
+  /* ---------------- 🎧 듣기 평가: 한 호 한 트랙(3~5분) + 스크립트 순서 문항 (미션과 연결하지 않는다) ---------------- */
   function lnTracks(){
     var src = (D.listening_eval && D.listening_eval.tracks) ? D.listening_eval.tracks
             : ((D.listening && D.listening.tracks) ? D.listening.tracks : []);
@@ -1188,7 +1186,6 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
     return '<article class="q lnq" data-lq="' + esc(q.id) + '">' +
       '<div class="qhead"><span class="qnum">Q' + q.n + '</span><span class="qtype">' + esc(q.skill || '듣기') + '</span><span class="qstate"></span></div>' +
       '<p class="qstmt">' + esc(q.q) + '</p>' +
-      (q.qko ? '<p class="qstmtko">🇰🇷 ' + esc(q.qko) + '</p>' : '') +
       '<div class="mclist">' + cs.map(function(c, i){
         return '<button class="mcbtn" type="button" data-lqmc="' + i + '"><em>' + LETTERS[i] + '</em><span class="mct">' + esc(c) + '</span></button>';
       }).join('') + '</div>' +
@@ -1198,7 +1195,7 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
   var lnPanelHtml = !LN.length ? '' :
     '<div class="lnintro">' +
       '<b>🎧 듣기 평가</b>' +
-      '<p>원문을 <b>' + LN.length + '개 트랙</b>으로 나눠 담았어요. 트랙마다 <b>3분을 넘지 않게</b> 끊었으니, 하나씩 듣고 바로 아래 토플 형식 4지선다 <b>3~4문항</b>을 풀어 보세요.</p>' +
+      '<p>한 호의 세 챕터를 <b>' + LN.length + '개 트랙</b>으로 이어 담았어요. 트랙 하나가 <b>약 3~5분</b>이라 처음부터 끝까지 한 번에 들을 수 있고, 바로 아래 토플 형식 4지선다 <b>8문항</b>은 <b>스크립트가 흘러가는 순서 그대로</b> 나옵니다.</p>' +
       '<span class="lnwarn">🏆 미션·적립금과 연결되지 않는 연습용 자료예요</span>' +
     '</div>' +
     '<div class="lntools">' +
@@ -2051,6 +2048,7 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
         fbEl.hidden = false;
         var lab = String.fromCharCode(65 + ansIdx);
         fbEl.innerHTML = '<b class="fbv">' + (good ? '⭕ 정답이에요! (' + lab + ')' : '❌ 아쉬워요! 정답은 ' + lab + '예요') + '</b>' +
+          (q.questionKo ? '<p class="fbr"><span class="fblab">질문 해석</span>' + esc(q.questionKo) + '</p>' : '') +
           (q.expl ? '<p class="fbr"><span class="fblab">이유 · 해설</span>' + esc(q.expl) + '</p>' : '') +
           (q.why && q.why.length ? '<ul class="fbwhy">' + q.why.map(function(w, i){
             var yes = (i === ansIdx);
@@ -2435,6 +2433,7 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
       fb.className = 'fb ' + (good ? 'good' : 'bad');
       fb.hidden = false;
       fb.innerHTML = '<b class="fbv">' + (good ? '⭕ 정답이에요! (' + LETTERS[ans] + ')' : '❌ 아쉬워요! 정답은 ' + LETTERS[ans] + '예요') + '</b>' +
+        (q.qko ? '<p class="fbr"><span class="fblab">질문 해석</span>' + esc(q.qko) + '</p>' : '') +
         (q.expl ? '<p class="fbr"><span class="fblab">이유 · 해설</span>' + esc(q.expl) + '</p>' : '') +
         ((q.why && q.why.length) ? '<ul class="fbwhy">' + q.why.map(function(w, i){
           var yes = (i === ans);
