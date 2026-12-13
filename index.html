@@ -1162,7 +1162,7 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
       if (isFinite(v)) lnAns[q.id] = v;
     });
   });
-  var LN_GAP_MS = 450;
+  var LN_GAP_MS = 40;  /* 듣기 평가는 문장 사이를 거의 쉬지 않고 이어 붙인다(원문 탭의 1초 시차와 별개) */
   function lnWords(tr){
     var w = 0;
     (tr.sentences || []).forEach(function(s){
@@ -1195,7 +1195,7 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
   var lnPanelHtml = !LN.length ? '' :
     '<div class="lnintro">' +
       '<b>🎧 듣기 평가</b>' +
-      '<p>한 호의 세 챕터를 <b>' + LN.length + '개 트랙</b>으로 이어 담았어요. 트랙 하나에 한 호 전체(<b>약 2~5분</b>)가 들어 있어 처음부터 끝까지 한 번에 들을 수 있고, 바로 아래 토플 형식 4지선다 <b>8문항</b>은 <b>스크립트가 흘러가는 순서 그대로</b> 나옵니다.</p>' +
+      '<p>챕터(주제)별로 <b>' + LN.length + '개 트랙</b>으로 나눴어요. <b>트랙 하나에는 한 가지 주제만</b> 담았으니, 하나씩 끝까지 듣고 바로 아래 토플 형식 4지선다 문항을 풀어 보세요. 문항은 <b>스크립트가 흘러가는 순서 그대로</b> 나옵니다.</p>' +
       '<span class="lnwarn">🏆 미션·적립금과 연결되지 않는 연습용 자료예요</span>' +
     '</div>' +
     '<div class="lntools">' +
@@ -1226,7 +1226,7 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
         '</div>' +
       '</section>';
     }).join('') +
-    '<div class="pfoot"><small>이 탭의 듣기와 문제는 <b>미션·적립금·달력 도장</b>에 반영되지 않아요. 들으면서 참고하는 연습용입니다.<br>문장 사이는 약 0.45초씩 쉬고, 발음과 속도는 위 버튼에서 바꿀 수 있어요.</small></div>';
+    '<div class="pfoot"><small>이 탭의 듣기와 문제는 <b>미션·적립금·달력 도장</b>에 반영되지 않아요. 들으면서 참고하는 연습용입니다.<br>문장 사이는 쉬지 않고 바로 이어지고, 발음과 속도는 위 버튼에서 바꿀 수 있어요.</small></div>';
 
   /* 사용자 요청: ‘오늘의 5분 핵심 브리핑’ 섹션은 화면에서 그리지 않는다. */
 
