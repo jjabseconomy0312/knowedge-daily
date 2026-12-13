@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ko" data-wide>
+<html lang="ko" data-wide data-newtab>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -38,6 +38,8 @@
     }
   }
   html,body{margin:0}
+  /* 탭을 바꾸거나 문제를 펼칠 때 브라우저가 제멋대로 스크롤을 보정하지 않게 (우리가 직접 위치를 잡는다) */
+  html,body{overflow-anchor:none}
   body{
     background:var(--bg); color:var(--ink);
     font-family:Pretendard,-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif;
@@ -669,6 +671,9 @@
   .srclink .stxt{min-width:0}
   .srclink .sarro{margin-left:auto;font-size:10.5px;font-weight:800;letter-spacing:-.01em;opacity:.82;white-space:nowrap}
   @media (max-width:420px){ .srclink{font-size:15px;padding:13px 14px 14px} .srclink .sarro{font-size:9.5px} }
+  /* 원문 기사 링크 슬롯 — 파일에 적어 둔 정적 <a href>가 여기로 옮겨 온다 */
+  .srcslot{display:block}
+  .srcslot .srclink{margin:13px 0 2px}
 
   /* ---------- 🎧 듣기 평가 탭 ---------- */
   .lnintro{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:13px 14px;margin:8px 0 10px;box-shadow:var(--sh)}
@@ -730,7 +735,17 @@
 </div>
 <div class="savetoast" id="savetoast" role="status" aria-live="polite"></div>
 
-<script src="data.js?v=20261213a"></script>
+<!-- 원문 기사 링크: 날짜별 링크를 파일에 정적으로 적어 두고 그날 것만 히어로로 옮겨 쓴다. -->
+<div id="srclib" hidden>
+  <a class="srclink" data-src-date="2026-12-09" href="https://www.theknowledge.com/p/why-china-s-leaders-need-to-control-ai" target="_blank" rel="noopener"><span class="sict">🔗</span><span class="stxt">원문 기사 보기</span><span class="sarro">theknowledge.com ↗</span></a>
+  <a class="srclink" data-src-date="2026-12-10" href="https://www.theknowledge.com/p/don-t-bet-on-the-democrats-just-yet" target="_blank" rel="noopener"><span class="sict">🔗</span><span class="stxt">원문 기사 보기</span><span class="sarro">theknowledge.com ↗</span></a>
+  <a class="srclink" data-src-date="2026-12-11" href="https://www.theknowledge.com/p/burnham-s-first-big-mistake" target="_blank" rel="noopener"><span class="sict">🔗</span><span class="stxt">원문 기사 보기</span><span class="sarro">theknowledge.com ↗</span></a>
+  <a class="srclink" data-src-date="2026-12-12" href="https://www.theknowledge.com/p/el-ni-o-is-wreaking-havoc-across-the-world" target="_blank" rel="noopener"><span class="sict">🔗</span><span class="stxt">원문 기사 보기</span><span class="sarro">theknowledge.com ↗</span></a>
+  <a class="srclink" data-src-date="2026-12-13" href="https://www.theknowledge.com/p/driving-to-bombay-in-a-1921-rolls-royce" target="_blank" rel="noopener"><span class="sict">🔗</span><span class="stxt">원문 기사 보기</span><span class="sarro">theknowledge.com ↗</span></a>
+  <a class="srclink" data-src-spare="1" data-src-date="" href="https://www.theknowledge.com/" target="_blank" rel="noopener"><span class="sict">🔗</span><span class="stxt">원문 기사 보기</span><span class="sarro">theknowledge.com ↗</span></a>
+</div>
+
+<script src="data.js?v=20261214a"></script>
 <script>
 if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {
   window.addEventListener('load', function(){
@@ -741,6 +756,8 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
 <script>
 (function(){
   'use strict';
+  /* 앱을 열 때 브라우저가 지난 위치를 되살려 바닥에서 시작하지 않게 한다 */
+  try { if ('scrollRestoration' in history) history.scrollRestoration = 'manual'; } catch(e){}
   var ROOT = window.TK_DATA;
   var app = document.getElementById('app');
   var daybar = document.getElementById('daybar');
@@ -788,6 +805,99 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
     if (n === 2) return '2일 전';
     if (n > 2) return n + '일 전';
     return date;
+  }
+
+  /* ---------------- 링크 ---------------- */
+  /* 이 화면이 미니앱인지 웹판인지는 <html data-newtab>으로 정한다.
+     미니앱 화면은 파일에 적힌 순수 <a href>만 열어 주므로, 웹판(GitHub)에서만 새 탭을 쓴다. */
+  var LINKTARGET = document.documentElement.hasAttribute('data-newtab') ? ' target="_blank" rel="noopener"' : '';
+
+  /* ---------------- 원문 기사 링크 (파일에 적어 둔 정적 <a href>) ---------------- */
+  function srcLibEl(){ return document.getElementById('srclib'); }
+  function srcUrlOf(ISSUE){
+    return String(ISSUE && (ISSUE.source_url || ISSUE.url) || '').trim();
+  }
+  function normUrl(u){
+    return String(u || '').trim().replace(/\/+$/, '');
+  }
+  /* 지금 슬롯에 놓인 링크를 보관함으로 되돌린다(다시 그리기 전에 호출) */
+  function releaseSrcLink(){
+    var lib = srcLibEl(), slot = document.getElementById('srcslot');
+    if (!lib || !slot) return;
+    var a = slot.querySelector('a');
+    if (a) lib.appendChild(a);
+  }
+  /* 이 날짜의 정적 링크를 히어로 슬롯으로 옮긴다. 그 날짜 것이 없으면 예비 링크의 주소만 갈아 끼운다 */
+  function mountSrcLink(ISSUE){
+    var slot = document.getElementById('srcslot');
+    if (!slot) return;
+    var lib = srcLibEl();
+    var url = srcUrlOf(ISSUE);
+    var a = null, spare = null;
+    if (lib) {
+      var all = lib.querySelectorAll('a[href]');
+      for (var i = 0; i < all.length; i++) {
+        var el = all[i];
+        if (el.getAttribute('data-src-spare') === '1') { spare = el; continue; }
+        if (!a && el.getAttribute('data-src-date') === ISSUE.date && normUrl(el.getAttribute('href')) === normUrl(url)) a = el;
+      }
+      if (!a && !spare) spare = all.length ? all[all.length - 1] : null;
+    }
+    if (!a) a = spare;
+    if (!a) {
+      a = document.createElement('a');
+      a.className = 'srclink';
+      a.innerHTML = '<span class="sict">🔗</span><span class="stxt">원문 기사 보기</span>' +
+        '<span class="sarro">theknowledge.com ↗</span>';
+    }
+    if (url) a.setAttribute('href', url); else a.removeAttribute('href');
+    a.setAttribute('data-src-date', ISSUE.date);
+    slot.appendChild(a);
+  }
+
+  /* ---------------- 스크롤 위치 ---------------- */
+  function daybarHeight(){
+    var bar = document.getElementById('daybar');
+    if (!bar) return 0;
+    var h = bar.getBoundingClientRect ? bar.getBoundingClientRect().height : bar.offsetHeight;
+    return isFinite(h) ? Math.round(h) : 0;
+  }
+  function docOffsetY(el){
+    var y = 0;
+    while (el) { y += (el.offsetTop || 0); el = el.offsetParent; }
+    return y;
+  }
+  /* 탭 바는 붙어 있을 때 offsetTop이 현재 스크롤 위치로 바뀐다. 그래서 붙지 않는 패널을 기준으로 탭 바의 제자리를 구한다 */
+  function tabsTargetY(){
+    var tabsEl = document.querySelector('.tabs');
+    if (!tabsEl) return 0;
+    var panel = document.querySelector('.panel.on') || tabsEl.nextElementSibling;
+    var tabsH = tabsEl.getBoundingClientRect ? tabsEl.getBoundingClientRect().height : (tabsEl.offsetHeight || 0);
+    var panelTop = 0;
+    if (panel && panel.getBoundingClientRect) {
+      panelTop = panel.getBoundingClientRect().top + (window.pageYOffset || document.documentElement.scrollTop || 0);
+    } else {
+      panelTop = docOffsetY(tabsEl) + tabsH;
+    }
+    var y = panelTop - (tabsH || 0) - daybarHeight() - 6;   /* 6px는 탭 바 밑 그림자·여백 */
+    return Math.max(0, Math.round(y));
+  }
+  function scrollPageTop(){
+    try { window.scrollTo(0, 0); } catch(e){}
+  }
+  /* 탭을 열었을 때 그 탭 패널의 첫머리(탭 바 바로 아래)로 이동한다. 패널 높이가 바뀐 뒤에 위치를 잡는다 */
+  function scrollToPanelStart(smooth){
+    var run = function(){
+      var y = tabsTargetY();
+      try {
+        window.scrollTo({ top: y, left: 0, behavior: smooth ? 'smooth' : 'auto' });
+      } catch(e) {
+        try { window.scrollTo(0, y); } catch(e2){}
+      }
+    };
+    try {
+      requestAnimationFrame(function(){ requestAnimationFrame(run); });
+    } catch(e){ run(); }
   }
 
   /* 날짜를 바꿀 때마다 mount()가 다시 그린다. 화면 밖(document)에 거는 감시자는 매번 걷어 낸다. */
@@ -1230,6 +1340,9 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
 
   /* 사용자 요청: ‘오늘의 5분 핵심 브리핑’ 섹션은 화면에서 그리지 않는다. */
 
+  /* 히어로를 다시 그리기 전에, 지금 슬롯에 놓인 원문 링크(파일에 적어 둔 정적 <a>)를 보관함으로 되돌린다 */
+  releaseSrcLink();
+
   app.innerHTML =
     '<header class="hero">' +
       '<div class="cover"><img src="cover.png" alt="아침 서재의 영국 신문과 커피 — 지식창고 커버">' +
@@ -1239,9 +1352,7 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
         '<span class="dose">' + esc(ISSUE.label) + '</span></div>' +
       '<h1>' + esc(ISSUE.title) + '</h1>' +
       '<p class="deck">' + esc(ISSUE.deck) + '</p>' +
-      '<a class="srclink" href="' + esc(ISSUE.source_url || ISSUE.url) + '" target="_blank" rel="noopener">' +
-        '<span class="sict">🔗</span><span class="stxt">원문 기사 보기</span>' +
-        '<span class="sarro">theknowledge.com ↗</span></a>' +
+      '<div class="srcslot" id="srcslot"></div>' +
       (ISSUE.tags && ISSUE.tags.length ? '<div class="tags">' + ISSUE.tags.map(function(t){
         return '<span class="tagchip">' + esc(t.emoji || '') + ' ' + esc(t.label || '') + '</span>';
       }).join('') + '</div>' : '') +
@@ -1318,6 +1429,9 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
       '<div class="pfoot"><small>기록은 이 브라우저(localStorage)에만 남습니다.<br>브라우저 기록을 지우거나 다른 기기·브라우저에서 열면 새로 시작해요.</small></div>' +
     '</section>';
 
+  /* 이 날짜의 원문 링크를 히어로에 놓는다 (파일에 적힌 정적 <a href>를 그대로 옮겨 쓴다) */
+  mountSrcLink(ISSUE);
+
   /* ---------------- progress ---------------- */
   var scoreEl = document.getElementById('scorev');
   var msEl = document.getElementById('mstudy');
@@ -1382,6 +1496,7 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
   currentSave = saveNow;
 
   /* ---------------- tabs ---------------- */
+  var quietTabClick = false;   /* 프로그램으로 탭을 누를 때는 화면을 따라 올리지 않는다 */
   var tabs = [].slice.call(document.querySelectorAll('.tab'));
   tabs.forEach(function(t){
     t.addEventListener('click', function(){
@@ -1394,6 +1509,8 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
       ssSet('tk.tab', t.getAttribute('data-tab'));
       if (t.getAttribute('data-tab') !== 'read') stopAll();
       if (t.getAttribute('data-tab') === 'mission') renderRecord();
+      /* 탭을 열면 그 탭 패널의 첫머리(탭 바 바로 아래)로 올라간다 — 바닥에 남지 않게 */
+      if (!quietTabClick) scrollToPanelStart(true);
     });
   });
 
@@ -1915,7 +2032,7 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
     if (!hits.length) {
       res.innerHTML = '<div class="wsnone"><b>내장 사전에 없어요</b>' +
         '<p>이번 호 본문 단어로는 ‘' + esc(clip(raw, 24)) + '’를 찾지 못했어요. 네이버 영어사전에서 바로 확인해 보세요.</p>' +
-        '<a class="wsnav" href="' + naverUrl(raw) + '" target="_blank" rel="noopener">네이버 사전에서 찾기 ↗</a></div>';
+        '<a class="wsnav" href="' + naverUrl(raw) + '"' + LINKTARGET + '>네이버 사전에서 찾기 ↗</a></div>';
       return;
     }
     var show = hits.slice(0, 6);
@@ -1934,7 +2051,7 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
         '</div>';
     }).join('');
     if (hits.length > show.length) {
-      html += '<p class="wshint">더 찾아보려면 <a href="' + naverUrl(raw) + '" target="_blank" rel="noopener">네이버 사전 ↗</a></p>';
+      html += '<p class="wshint">더 찾아보려면 <a href="' + naverUrl(raw) + '"' + LINKTARGET + '>네이버 사전 ↗</a></p>';
     }
     res.innerHTML = html;
   }
@@ -2814,9 +2931,11 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
   var stageNext = document.getElementById('stagenext');
   if (stageNext) stageNext.addEventListener('click', function(){
     var t = document.querySelector('.tab[data-tab="read"]');
-    if (t) t.click();
-    var bars = document.querySelector('.tabs');
-    if (bars && bars.scrollIntoView) bars.scrollIntoView({ block: 'start', behavior: 'smooth' });
+    if (t) {
+      quietTabClick = true;
+      try { t.click(); } finally { quietTabClick = false; }
+    }
+    scrollToPanelStart(true);
   });
 
   /* ---------------- init ---------------- */
@@ -2829,7 +2948,10 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
   var savedTab = ssGet('tk.tab');
   if (savedTab) {
     var st2 = document.querySelector('.tab[data-tab="' + savedTab + '"]');
-    if (st2) st2.click();
+    if (st2) {
+      quietTabClick = true;
+      try { st2.click(); } finally { quietTabClick = false; }
+    }
   }
   stopCurrent = stopAll;
   }
@@ -2841,6 +2963,8 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
   activeDate = pickActive();
   renderBar();
   mount(dayByDate(activeDate));
+  /* 처음 열 때는 항상 맨 위에서 시작한다 */
+  scrollPageTop();
 })();
 </script>
 </body>
