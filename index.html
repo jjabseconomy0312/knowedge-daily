@@ -743,6 +743,7 @@
 </div>
 
 <script src="data.js"></script>
+<script src="audio/timeline.js"></script>
 <script>
 (function(){
   'use strict';
@@ -988,8 +989,8 @@
   /* ---------------- build flat list ---------------- */
   var flat = [];
   D.sections.forEach(function(sec, si){
-    sec.sentences.forEach(function(s){
-      flat.push({ en: s.en, ko: s.ko, si: si, gi: flat.length });
+    sec.sentences.forEach(function(s, sk){
+      flat.push({ en: s.en, ko: s.ko, si: si, sk: sk, gi: flat.length });
     });
   });
 
@@ -1009,6 +1010,34 @@
   }
   function genderChip(si){
     return '<span class="vchip">' + (partGender(si) === 'm' ? '👨 남성' : '👩 여성') + '</span>';
+  }
+
+  /* ---------------- 남성 파트 AI 성우(Charon) 정적 오디오 ----------------
+     남성 파트·트랙은 한 파트를 통째로 만든 audio/{date}-p{part}.mp3 · audio/{date}-lt{track}.mp3 를
+     audio/timeline.js(window.TK_AUDIO)의 문장별 [시작, 끝] 시각으로 잘라 재생한다.
+     (미니앱 폴더 파일 수 제한 80개 때문에 문장별 파일 대신 파트 통짜 파일 + 시각표를 쓴다.)
+     파일이 없거나 실패하면 기존 서버 TTS(여성 음성) → 기기 음성 순서로 넘어간다. */
+  function staticAudioFor(g, kind, idx, k){
+    if (g !== 'm') return null;
+    var all = window.TK_AUDIO;
+    if (!all) return null;
+    var day = all[ISSUE.date];
+    if (!day) return null;
+    var unit = day[(kind === 'lt' ? 'lt' : 'p') + (idx + 1)];
+    if (!unit || !unit.url) return null;
+    var t = unit.t && unit.t[k];
+    if (!t) return null;
+    return { url: unit.url, start: +t[0] || 0, end: +t[1] || 0 };
+  }
+  var staticPreloaded = {};
+  function prefetchStatic(seg){
+    if (!seg || !seg.url || staticPreloaded[seg.url]) return;
+    try {
+      var a = new Audio();
+      a.preload = 'auto';
+      a.src = seg.url;
+      staticPreloaded[seg.url] = a;
+    } catch(e){ try { staticPreloaded[seg.url] = 1; } catch(e2){} }
   }
 
   /* ---------------- saved state ---------------- */
@@ -1784,7 +1813,7 @@
   }
 
   function stopAudio(){
-    try { audio.onended = null; audio.onerror = null; audio.onplaying = null; audio.ontimeupdate = null; } catch(e){}
+    try { audio.onended = null; audio.onerror = null; audio.onplaying = null; audio.ontimeupdate = null; audio.onloadedmetadata = null; } catch(e){}
     try { audio.pause(); } catch(e){}
     try { audio.removeAttribute('src'); } catch(e){}
   }
@@ -1905,14 +1934,61 @@
   }
 
   function prefetchNext(gi){
-    if (audioBroken || !window.fetch || !window.URL || !URL.createObjectURL) return;
     for (var offset = 0; offset <= 1; offset++) {
       if (gi + offset >= flat.length) break;
-      var clips = chunksOf(flat[gi + offset].en);
+      var s = flat[gi + offset];
+      var pg = partGender(s.si);
+      if (pg === 'm') {
+        prefetchStatic(staticAudioFor(pg, 'p', s.si, s.sk));
+        continue;
+      }
+      if (audioBroken || !window.fetch || !window.URL || !URL.createObjectURL) continue;
+      var clips = chunksOf(s.en);
       for (var c = 0; c < clips.length; c++) {
-        fetchClipBlob(clips[c], partGender(flat[gi + offset].si)).catch(function(){});
+        fetchClipBlob(clips[c], pg).catch(function(){});
       }
     }
+  }
+
+  /* 남성 파트 정적 MP3(Charon) 구간 재생: 문장 시작 시각으로 옮겨 끝 시각에서 멈춘다.
+     파일이 없거나 실패하면 기존 서버 TTS 경로로 넘어간다 */
+  function audioPlayStatic(seg, clips, done, my, g){
+    if (my !== gen) return;
+    var settled = false, watch, started = false, startedPlay = false;
+    function fallback(){
+      if (settled || my !== gen) return;
+      settled = true;
+      clearTimeout(watch);
+      try { audio.onended = null; audio.onerror = null; audio.onplaying = null; audio.ontimeupdate = null; audio.onloadedmetadata = null; } catch(e){}
+      audioPlay(clips, 0, done, my, g);
+    }
+    function finish(){
+      if (settled || my !== gen) return;
+      settled = true;
+      clearTimeout(watch);
+      try { audio.pause(); } catch(e){}
+      if (done) done();
+    }
+    function begin(){
+      if (settled || my !== gen || startedPlay) return;
+      startedPlay = true;
+      try { audio.currentTime = Math.max(0, seg.start || 0); } catch(e){}
+      try { audio.playbackRate = rate; } catch(e){}
+      try {
+        var p = audio.play();
+        if (p && p.catch) p.catch(function(){ fallback(); });
+      } catch(e){ fallback(); }
+    }
+    watch = setTimeout(function(){ if (!started) fallback(); }, 9000);
+    audio.onloadedmetadata = begin;
+    audio.onplaying = function(){ started = true; audioFails = 0; };
+    audio.ontimeupdate = function(){
+      if (!started) started = true;
+      if (!settled && seg.end > 0 && audio.currentTime >= seg.end - 0.02) finish();
+    };
+    audio.onended = function(){ finish(); };
+    audio.onerror = function(){ fallback(); };
+    audio.src = seg.url;
   }
 
   var rateBtns = [].slice.call(document.querySelectorAll('#rateseg button'));
@@ -2024,7 +2100,7 @@
     updateProgress();
   }
 
-  function speak(text, done, g){
+  function speak(text, done, g, staticSeg){
     var my = ++gen;
     g = gnorm(g);
     lastGender = g;
@@ -2033,6 +2109,7 @@
     var clips = chunksOf(text);
     if (!clips.length) { if (done) done(); return; }
     if (audioBroken || !window.fetch) { saySpeech(clips.join(' '), done, my, g); return; }
+    if (staticSeg) { audioPlayStatic(staticSeg, clips, done, my, g); return; }
     audioPlay(clips, 0, done, my, g);
   }
 
@@ -2048,6 +2125,7 @@
     current = gi;
     highlight(gi);
     setPlayBtn();
+    var pg = partGender(flat[gi].si);
     speak(flat[gi].en, function(){
       markHeard(gi);
       if (chain && playingAll) {
@@ -2060,7 +2138,7 @@
         highlight(-1);
         setPlayBtn();
       }
-    }, partGender(flat[gi].si));
+    }, pg, staticAudioFor(pg, 'p', flat[gi].si, flat[gi].sk));
   }
 
   function stopAll(){
@@ -2497,18 +2575,24 @@
     }
     lnState.si = si;
     lnUI();
+    var lnG = partGender(ti);
     speak(list[si].en, function(){
       if (!lnState.on || lnState.ti !== ti || lnState.si !== si) return;
       clearGap();
       gapTimer = setTimeout(function(){ gapTimer = null; lnSpeakAt(ti, si + 1); }, LN_GAP_MS);
-    }, partGender(ti));
+    }, lnG, staticAudioFor(lnG, 'lt', ti, si));
   }
   /* 서버 TTS를 쓰는 미니앱에서는 트랙 전체를 미리 받아 두어, 문장마다 기다리지 않게 한다 */
   function lnPrefetch(ti){
-    if (typeof fetchClipBlob !== 'function') return;
     var tr = LN[ti];
     if (!tr) return;
-    var list = tr.sentences || [], i = 0;
+    var list = tr.sentences || [];
+    if (partGender(ti) === 'm') {
+      list.forEach(function(s, k){ prefetchStatic(staticAudioFor('m', 'lt', ti, k)); });
+      return;
+    }
+    if (typeof fetchClipBlob !== 'function') return;
+    var i = 0;
     function step(){
       if (i >= list.length) return;
       var text = list[i++].en;
