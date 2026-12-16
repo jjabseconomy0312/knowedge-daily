@@ -743,7 +743,7 @@
 </div>
 
 <script src="data.js"></script>
-<script src="audio/timeline.js"></script>
+<script src="audio/timeline.js?v=10802245"></script>
 <script>
 (function(){
   'use strict';
@@ -1012,19 +1012,20 @@
     return '<span class="vchip">' + (partGender(si) === 'm' ? '👨 남성' : '👩 여성') + '</span>';
   }
 
-  /* ---------------- 남성 파트 AI 성우(Charon) 정적 오디오 ----------------
-     남성 파트·트랙은 한 파트를 통째로 만든 audio/{date}-p{part}.mp3 · audio/{date}-lt{track}.mp3 를
-     audio/timeline.js(window.TK_AUDIO)의 문장별 [시작, 끝] 시각으로 잘라 재생한다.
+  /* ---------------- 파트별 AI 성우(여성 Aoede · 남성 Charon) 정적 오디오 ----------------
+     원문 파트·듣기 평가 트랙 모두 한 파트를 통째로 만든 audio/{date}-p{part}.mp3 · audio/{date}-lt{track}.mp3 를
+     audio/timeline.js(window.TK_AUDIO)의 문장별 [시작, 끝] 시각과 gender('f'|'m')로 재생한다.
+     표시 칩(partGender)과 timeline의 gender가 다르면 그 파일은 절대 쓰지 않는다(표시 == 오디오 100%).
      (미니앱 폴더 파일 수 제한 80개 때문에 문장별 파일 대신 파트 통짜 파일 + 시각표를 쓴다.)
-     파일이 없거나 실패하면 기존 서버 TTS(여성 음성) → 기기 음성 순서로 넘어간다. */
+     파일이 없거나 실패할 때만 예비 경로(서버 TTS → 기기 음성)로 넘어간다. */
   function staticAudioFor(g, kind, idx, k){
-    if (g !== 'm') return null;
     var all = window.TK_AUDIO;
     if (!all) return null;
     var day = all[ISSUE.date];
     if (!day) return null;
     var unit = day[(kind === 'lt' ? 'lt' : 'p') + (idx + 1)];
     if (!unit || !unit.url) return null;
+    if (unit.gender !== g) return null;
     var t = unit.t && unit.t[k];
     if (!t) return null;
     return { url: unit.url, start: +t[0] || 0, end: +t[1] || 0 };
@@ -1938,8 +1939,9 @@
       if (gi + offset >= flat.length) break;
       var s = flat[gi + offset];
       var pg = partGender(s.si);
-      if (pg === 'm') {
-        prefetchStatic(staticAudioFor(pg, 'p', s.si, s.sk));
+      var seg = staticAudioFor(pg, 'p', s.si, s.sk);
+      if (seg) {
+        prefetchStatic(seg);
         continue;
       }
       if (audioBroken || !window.fetch || !window.URL || !URL.createObjectURL) continue;
@@ -1950,8 +1952,8 @@
     }
   }
 
-  /* 남성 파트 정적 MP3(Charon) 구간 재생: 문장 시작 시각으로 옮겨 끝 시각에서 멈춘다.
-     파일이 없거나 실패하면 기존 서버 TTS 경로로 넘어간다 */
+  /* AI 성우 정적 MP3(Aoede/Charon) 구간 재생: 문장 시작 시각으로 옮겨 끝 시각에서 멈춘다.
+     파일이 없거나 실패하면 예비 서버 TTS 경로로 넘어간다 */
   function audioPlayStatic(seg, clips, done, my, g){
     if (my !== gen) return;
     var settled = false, watch, started = false, startedPlay = false;
@@ -2072,7 +2074,7 @@
       noteEl.textContent = '기기 ' + tag + ' ' + (lastGender === 'm' ? '남성' : '여성') + ' 음성으로 재생' + (v && v.name ? ' · ' + v.name : '');
       return;
     }
-    noteEl.textContent = accLabel + ' 발음 오디오 · 한 문장씩 내려받아 재생';
+    noteEl.textContent = accLabel + ' AI 성우 오디오 · 👩 Aoede / 👨 Charon';
   }
 
   function setPlayBtn(){
@@ -2582,13 +2584,14 @@
       gapTimer = setTimeout(function(){ gapTimer = null; lnSpeakAt(ti, si + 1); }, LN_GAP_MS);
     }, lnG, staticAudioFor(lnG, 'lt', ti, si));
   }
-  /* 서버 TTS를 쓰는 미니앱에서는 트랙 전체를 미리 받아 두어, 문장마다 기다리지 않게 한다 */
+  /* 정적 AI 성우 파일이 있는 트랙은 트랙 전체를 미리 받아 두어, 문장마다 기다리지 않게 한다 */
   function lnPrefetch(ti){
     var tr = LN[ti];
     if (!tr) return;
     var list = tr.sentences || [];
-    if (partGender(ti) === 'm') {
-      list.forEach(function(s, k){ prefetchStatic(staticAudioFor('m', 'lt', ti, k)); });
+    var lnG = partGender(ti);
+    if (staticAudioFor(lnG, 'lt', ti, 0)) {
+      list.forEach(function(s, k){ prefetchStatic(staticAudioFor(lnG, 'lt', ti, k)); });
       return;
     }
     if (typeof fetchClipBlob !== 'function') return;
@@ -2596,7 +2599,7 @@
     function step(){
       if (i >= list.length) return;
       var text = list[i++].en;
-      try { fetchClipBlob(text, partGender(ti)).catch(function(){}).then(step); } catch(e){ step(); }
+      try { fetchClipBlob(text, lnG).catch(function(){}).then(step); } catch(e){ step(); }
     }
     for (var k = 0; k < 3; k++) step();
   }
