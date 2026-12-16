@@ -1679,6 +1679,7 @@
   var rate = parseFloat(ssGet('tk.rate')) || 1;
   var accent = ssGet('tk.accent') === 'en-US' ? 'en-US' : 'en-GB';
   var gen = 0;
+  var lastGender = 'f';   /* 기기 음성 안내에 지금 파트의 성별을 보여 주려고 기억해 둔다 */
   var playingAll = false;
   var current = -1;
   var audioFails = 0;
@@ -1990,9 +1991,9 @@
     var accLabel = accent === 'en-US' ? '미국식' : '영국식';
     if (audioBroken) {
       if (!speechOk) { noteEl.textContent = '오디오를 재생하지 못했어요. 잠시 뒤 다시 시도해 주세요.'; return; }
-      var v = pickVoice('f');
+      var v = pickVoice(lastGender);
       var tag = v ? (/^en[-_]GB/i.test(v.lang || '') ? '영국식' : (/^en[-_]US/i.test(v.lang || '') ? '미국식' : '영어')) : accLabel;
-      noteEl.textContent = '기기 ' + tag + ' 음성으로 재생' + (v && v.name ? ' · ' + v.name : '');
+      noteEl.textContent = '기기 ' + tag + ' ' + (lastGender === 'm' ? '남성' : '여성') + ' 음성으로 재생' + (v && v.name ? ' · ' + v.name : '');
       return;
     }
     noteEl.textContent = accLabel + ' 발음 오디오 · 한 문장씩 내려받아 재생';
@@ -2026,6 +2027,7 @@
   function speak(text, done, g){
     var my = ++gen;
     g = gnorm(g);
+    lastGender = g;
     stopAudio();
     stopSpeech();
     var clips = chunksOf(text);
