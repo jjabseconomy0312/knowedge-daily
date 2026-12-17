@@ -314,16 +314,16 @@
 
   /* ---------- 결과 보내기: 카톡으로 아빠에게 ---------- */
   .sendcard{margin-top:12px}
-  .sendbtn{display:flex;align-items:center;gap:10px;width:100%;border:1px solid #e6cf00;border-radius:14px;
-    background:#FEE500;color:#191919;font-family:inherit;text-align:left;padding:12px 14px;cursor:pointer;
+  .sendbtn{display:flex;align-items:center;gap:11px;width:100%;border:1px solid #e6cf00;border-radius:14px;
+    background:#FEE500;color:#191919;font-family:inherit;text-align:left;padding:14px 16px;cursor:pointer;
     box-shadow:0 1px 2px rgba(20,20,20,.06),0 10px 24px -20px rgba(0,0,0,.6);
     transition:transform .1s,filter .15s}
   .sendbtn:active{transform:scale(.985);filter:brightness(.96)}
-  .sendbtn .sbi{flex:0 0 auto;font-size:20px;line-height:1}
+  .sendbtn .sbi{flex:0 0 auto;font-size:22px;line-height:1}
   .sendbtn .sbtx{flex:1;min-width:0}
-  .sendbtn .sbtx b{display:block;font-size:14px;font-weight:900;letter-spacing:-.03em;color:#191919}
-  .sendbtn .sbtx small{display:block;margin-top:2px;font-size:11px;font-weight:700;color:#6b5b00;line-height:1.35;letter-spacing:-.01em}
-  .sendbtn .sbgo{flex:0 0 auto;font-size:14px;font-weight:900;color:#191919;opacity:.42}
+  .sendbtn .sbtx b{display:block;font-size:15px;font-weight:900;letter-spacing:-.03em;color:#191919;line-height:1.3}
+  .sendbtn .sbtx small{display:block;margin-top:3px;font-size:11.5px;font-weight:700;color:#6b5b00;line-height:1.35;letter-spacing:-.01em}
+  .sendbtn .sbgo{flex:0 0 auto;font-size:16px;font-weight:900;color:#191919;opacity:.42}
   .sendprev{margin-top:9px;padding:11px 12px;border-radius:12px;background:var(--card2);border:1px dashed var(--line)}
   .sendprevtx{margin:0;font-size:12px;line-height:1.6;color:var(--ink2);white-space:pre-wrap;word-break:break-word;
     -webkit-user-select:text;user-select:text}
@@ -3030,7 +3030,7 @@
 
   function sendDateShort(dt){
     var p = String(dt || '').split('-');
-    return p.length === 3 ? (parseInt(p[1], 10) + '/' + parseInt(p[2], 10)) : String(dt || '');
+    return p.length === 3 ? (pad2d(parseInt(p[1], 10)) + '/' + pad2d(parseInt(p[2], 10))) : String(dt || '');
   }
   function sendDayObj(dt){
     var d = dayByDate(dt);
@@ -3122,16 +3122,22 @@
       if (dt > today) return;
       if (from && dt < from) return;
       var r = map[dt], dayObj = sendDayObj(dt), t = sendIssueTotals(dayObj);
-      var lan = Object.keys(r.ln).length;
       if (r.done) doneList.push(dt);
-      else if (dt !== ISSUE.date && (r.h || r.v || r.qa || lan)) openList.push({ dt: dt, v: r.v, qa: r.qa, t: t });
+      else if (dt !== ISSUE.date && (r.qa || r.v)) openList.push({ dt: dt, v: r.v, qa: r.qa, t: t });
     });
     if (doneList.length){
       lines.push('');
       lines.push('📅 최근 ' + SEND_DAYS + '일 완료: ' + doneList.map(sendDateShort).join(', ') + ' (' + doneList.length + '일)');
     }
+    /* 5일치 범위를 벗어난 날은 전체 문항 수를 모르니 분모 없이 적는다 */
     openList.slice(-3).forEach(function(o){
-      lines.push('⏳ ' + sendDateShort(o.dt) + ' 미완료: 문제 ' + o.qa + '/' + (o.t.q || 0) + ' · 단어 ' + o.v + '/' + (o.t.v || 0));
+      var parts = [];
+      if (o.t.q) parts.push('문제 ' + o.qa + '/' + o.t.q);
+      else if (o.qa) parts.push('문제 ' + o.qa);
+      if (o.t.v) parts.push('단어 ' + o.v + '/' + o.t.v);
+      else if (o.v) parts.push('단어 ' + o.v);
+      if (!parts.length) return;
+      lines.push('⏳ ' + sendDateShort(o.dt) + ' 미완료: ' + parts.join(' · '));
     });
     return lines.join('\n');
   }
