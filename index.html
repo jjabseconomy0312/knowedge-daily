@@ -312,6 +312,19 @@
   .couponbtn.promptlink{background:var(--card);color:var(--accent);border:1px solid var(--accentline)}
   .couponticket{margin:9px 0 0;font-size:11.5px;font-weight:800;color:var(--ok);text-align:center}
 
+  /* ---------- 결과 보내기: 카톡으로 아빠에게 ---------- */
+  .sendcard{margin-top:12px}
+  .sendbtn{display:flex;align-items:center;gap:10px;width:100%;border:1px solid #e6cf00;border-radius:14px;
+    background:#FEE500;color:#191919;font-family:inherit;text-align:left;padding:12px 14px;cursor:pointer;
+    box-shadow:0 1px 2px rgba(20,20,20,.06),0 10px 24px -20px rgba(0,0,0,.6);
+    transition:transform .1s,filter .15s}
+  .sendbtn:active{transform:scale(.985);filter:brightness(.96)}
+  .sendbtn .sbi{flex:0 0 auto;font-size:20px;line-height:1}
+  .sendbtn .sbtx{flex:1;min-width:0}
+  .sendbtn .sbtx b{display:block;font-size:14px;font-weight:900;letter-spacing:-.03em;color:#191919}
+  .sendbtn .sbtx small{display:block;margin-top:2px;font-size:11px;font-weight:700;color:#6b5b00;line-height:1.35;letter-spacing:-.01em}
+  .sendbtn .sbgo{flex:0 0 auto;font-size:14px;font-weight:900;color:#191919;opacity:.42}
+
   /* ---------- 미션 탭: 연속 성공 보상 ---------- */
   .missionchip{margin-top:12px}
   .mchip{display:flex;align-items:center;gap:8px;width:100%;border:1px solid var(--accentline);background:var(--accentbg);
@@ -1256,6 +1269,16 @@
       '<div id="couponbox"></div>' +
     '</section>';
 
+  /* 오늘(선택한 날짜) 결과를 카톡으로 넘기는 버튼 — 미션 현황 바로 아래에 둔다 */
+  var sendCardHtml =
+    '<section class="sendcard">' +
+      '<button class="sendbtn" id="senddad" type="button">' +
+        '<span class="sbi">💬</span>' +
+        '<span class="sbtx"><b>카톡으로 아빠한테 결과 보내기</b><small id="sbsub">누르면 카톡으로 바로 보낼 수 있어요</small></span>' +
+        '<span class="sbgo">→</span>' +
+      '</button>' +
+    '</section>';
+
   var calendarHtml =
     '<section class="calendar">' +
       '<div class="chead"><span class="ck">📅 미션 달력</span>' +
@@ -1459,6 +1482,7 @@
     '<section class="panel" id="panel-listen">' + lnPanelHtml + '</section>' +
     '<section class="panel" id="panel-mission">' +
       missionCardHtml +
+      sendCardHtml +
       streakHtml +
       '<div id="notifybox"></div>' +
       calendarHtml +
@@ -2991,6 +3015,167 @@
     renderBar();
   }
 
+  /* ---------------- 💬 카톡으로 아빠한테 결과 보내기 ----------------
+     서준이는 피클 없이 GitHub 웹에서 공부해서 기록이 이 기기 localStorage에만 남는다.
+     그래서 이 날짜 결과(+최근 14일 완료일)를 읽기 좋은 글로 묶어 카톡으로 넘긴다.
+     navigator.share(공유 시트 → 카톡) → 안 되면 클립보드 복사 → 붙여넣기 안내. api 키는 쓰지 않는다. */
+  var SEND_DAYS = 14;
+  var SEND_SUB = '누르면 카톡으로 바로 보낼 수 있어요';
+
+  function sendDateShort(dt){
+    var p = String(dt || '').split('-');
+    return p.length === 3 ? (parseInt(p[1], 10) + '/' + parseInt(p[2], 10)) : String(dt || '');
+  }
+  function sendDayObj(dt){
+    var d = dayByDate(dt);
+    if (d) return d;
+    return (dt === ISSUE.date) ? D : null;
+  }
+  function sendIssueTotals(dayObj){
+    var t = { s: 0, v: 0, q: 0, ln: 0 };
+    if (!dayObj) return t;
+    (dayObj.sections || []).forEach(function(sec){ t.s += (sec.sentences || []).length; });
+    t.v = (dayObj.vocab || []).length;
+    t.q = (dayObj.quiz || []).length;
+    var src = (dayObj.listening_eval && dayObj.listening_eval.tracks) || (dayObj.listening && dayObj.listening.tracks) || [];
+    src.forEach(function(tr){ t.ln += (tr.questions || []).length; });
+    return t;
+  }
+  /* 그 날짜 듣기 문항의 정답표 */
+  function sendLnAnswerMap(dayObj){
+    var ans = {};
+    if (!dayObj) return ans;
+    var src = (dayObj.listening_eval && dayObj.listening_eval.tracks) || (dayObj.listening && dayObj.listening.tracks) || [];
+    src.forEach(function(tr){ (tr.questions || []).forEach(function(q){ ans[String(q.id)] = q.answer; }); });
+    return ans;
+  }
+  /* 저장된 기록을 한 번에 훑어 날짜별로 묶는다: tk.<날짜>.h/v/q/ln.* 와 tk.mission.day.* */
+  function sendRecent(){
+    var out = {};
+    function slot(dt){
+      if (!out[dt]) out[dt] = { h: 0, v: 0, qa: 0, qok: 0, ln: {}, done: 0 };
+      return out[dt];
+    }
+    var re = /^tk\.(\d{4}-\d{2}-\d{2})\.(h|v|q|ln)\./;
+    try {
+      for (var i = 0; i < localStorage.length; i++){
+        var k = localStorage.key(i);
+        if (!k) continue;
+        var m = k.match(re);
+        if (m){
+          var val = localStorage.getItem(k), s = slot(m[1]);
+          if (m[2] === 'h') s.h++;
+          else if (m[2] === 'v') s.v++;
+          else if (m[2] === 'q') { if (val === 'ok' || val === 'no') { s.qa++; if (val === 'ok') s.qok++; } }
+          else s.ln[k.slice(k.lastIndexOf('.') + 1)] = String(val == null ? '' : val);
+        } else if (k.indexOf('tk.mission.day.') === 0 && toNum(localStorage.getItem(k)) > 0){
+          slot(k.slice(15)).done = 1;
+        } else if (k.indexOf('tk.mission.done.') === 0 && localStorage.getItem(k) === '1'){
+          var dk = k.slice(16);
+          if (/^\d{4}-\d{2}-\d{2}$/.test(dk)) slot(dk).done = 1;
+        }
+      }
+    } catch(e){}
+    return out;
+  }
+  /* 아빠에게 보낼 글 */
+  function sendText(){
+    var today = todayStr();
+    var map = sendRecent();
+    var c = counts();
+    var ansMap = sendLnAnswerMap(D);
+    var lc = 0, la = 0;
+    LN_IDS.forEach(function(id){ if (lnAns[id] != null) { la++; if (lnAns[id] === ansMap[id]) lc++; } });
+
+    var lines = [];
+    lines.push('📚 지식인사이드 학습 결과');
+    lines.push('🗓 ' + sendDateShort(ISSUE.date) + ' (' + relLabel(ISSUE.date) + ') · ' + ISSUE.title);
+    lines.push('');
+
+    if (!(c.h || c.v || c.qa || la)){
+      lines.push('· 이 날짜 기록이 아직 없어요');
+    } else {
+      lines.push('✍️ 문제 ' + c.qt + '문항 중 ' + c.qok + '개 정답' + (c.qa < c.qt ? ' (푼 문제 ' + c.qa + ')' : ''));
+      if (c.lt) lines.push('🎧 듣기 ' + c.lt + '문항 중 ' + lc + '개 정답' + (la < c.lt ? ' (푼 문제 ' + la + ')' : ''));
+      lines.push('💡 단어 ' + c.vt + '개 중 ' + c.v + '개 외움');
+    }
+
+    if (mClaimed){
+      var s0 = missionStreak();
+      lines.push('🏆 미션 완료 ✅' + (s0.n > 1 ? ' · 연속 ' + s0.n + '일째' : '') + (mBal > 0 ? ' · 적립금 ' + wonText(mBal) : ''));
+    } else if (c.h || c.v || c.qa || la){
+      lines.push('🏆 미션 아직이에요 (문제 ' + c.qa + '/' + c.qt + ' · 단어 ' + c.v + '/' + c.vt + (c.lt ? ' · 듣기 ' + la + '/' + c.lt : '') + ')');
+    } else {
+      lines.push('🏆 미션 아직이에요');
+    }
+
+    var from = '';
+    try { from = new Date(Date.parse(today + 'T00:00:00Z') - (SEND_DAYS - 1) * 86400000).toISOString().slice(0, 10); } catch(e){}
+    var doneList = [], openList = [];
+    Object.keys(map).sort().forEach(function(dt){
+      if (dt > today) return;
+      if (from && dt < from) return;
+      var r = map[dt], dayObj = sendDayObj(dt), t = sendIssueTotals(dayObj);
+      var lan = Object.keys(r.ln).length;
+      if (r.done) doneList.push(dt);
+      else if (dt !== ISSUE.date && (r.h || r.v || r.qa || lan)) openList.push({ dt: dt, v: r.v, qa: r.qa, t: t });
+    });
+    if (doneList.length){
+      lines.push('');
+      lines.push('📅 최근 ' + SEND_DAYS + '일 완료: ' + doneList.map(sendDateShort).join(', ') + ' (' + doneList.length + '일)');
+    }
+    openList.slice(-3).forEach(function(o){
+      lines.push('⏳ ' + sendDateShort(o.dt) + ' 미완료: 문제 ' + o.qa + '/' + (o.t.q || 0) + ' · 단어 ' + o.v + '/' + (o.t.v || 0));
+    });
+    return lines.join('\n');
+  }
+  function sendCopy(txt, done){
+    var manual = function(){
+      var ok = false;
+      try {
+        var ta = document.createElement('textarea');
+        ta.value = txt; ta.setAttribute('readonly', '');
+        ta.style.position = 'fixed'; ta.style.top = '-1000px'; ta.style.opacity = '0';
+        document.body.appendChild(ta); ta.focus(); ta.select();
+        try { ta.setSelectionRange(0, txt.length); } catch(e){}
+        ok = document.execCommand('copy');
+        document.body.removeChild(ta);
+      } catch(e){}
+      done(!!ok);
+    };
+    try {
+      if (navigator.clipboard && navigator.clipboard.writeText){
+        navigator.clipboard.writeText(txt).then(function(){ done(true); }, manual);
+      } else manual();
+    } catch(e){ manual(); }
+  }
+  function sendCopied(ok){
+    var sub = document.getElementById('sbsub');
+    var msg = ok ? '복사됐어요! 카톡방에 바로 붙여넣기 하세요' : '카톡방에 길게 눌러 붙여넣기 해 주세요';
+    showToast(msg, !ok);
+    if (sub){
+      sub.textContent = msg;
+      setTimeout(function(){ var s = document.getElementById('sbsub'); if (s) s.textContent = SEND_SUB; }, 7000);
+    }
+  }
+  function sendResult(){
+    var txt = sendText();
+    var copied = false;
+    var fallback = function(){
+      if (copied) return;
+      copied = true;
+      sendCopy(txt, sendCopied);
+    };
+    if (navigator.share){
+      try {
+        var p = navigator.share({ title: '지식인사이드 학습 결과', text: txt });
+        if (p && p.then) { p.then(function(){}, function(){ fallback(); }); return; }
+        return;  /* 공유 시트가 열렸다 */
+      } catch(e){ /* 미지원·차단 → 복사로 넘어간다 */ }
+    }
+    fallback();
+  }
+
   /* ---------------- 미션 달력: 성공한 날에 🎉 도장 ---------------- */
   function renderCalendar(){
     var grid = document.getElementById('cgrid');
@@ -3073,6 +3258,11 @@
     if (navNext && !navNext.disabled) {
       calM++; if (calM > 12) { calM = 1; calY++; }
       renderCalendar();
+      return;
+    }
+    var sendBtn = e.target.closest('#senddad');
+    if (sendBtn) {
+      sendResult();
       return;
     }
     var claim = e.target.closest('#mbtn');
