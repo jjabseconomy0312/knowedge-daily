@@ -324,6 +324,10 @@
   .sendbtn .sbtx b{display:block;font-size:14px;font-weight:900;letter-spacing:-.03em;color:#191919}
   .sendbtn .sbtx small{display:block;margin-top:2px;font-size:11px;font-weight:700;color:#6b5b00;line-height:1.35;letter-spacing:-.01em}
   .sendbtn .sbgo{flex:0 0 auto;font-size:14px;font-weight:900;color:#191919;opacity:.42}
+  .sendprev{margin-top:9px;padding:11px 12px;border-radius:12px;background:var(--card2);border:1px dashed var(--line)}
+  .sendprevtx{margin:0;font-size:12px;line-height:1.6;color:var(--ink2);white-space:pre-wrap;word-break:break-word;
+    -webkit-user-select:text;user-select:text}
+  .sendprevhint{margin:8px 0 0;font-size:11px;font-weight:700;color:var(--muted);line-height:1.45}
 
   /* ---------- 미션 탭: 연속 성공 보상 ---------- */
   .missionchip{margin-top:12px}
@@ -1277,6 +1281,8 @@
         '<span class="sbtx"><b>카톡으로 아빠한테 결과 보내기</b><small id="sbsub">누르면 카톡으로 바로 보낼 수 있어요</small></span>' +
         '<span class="sbgo">→</span>' +
       '</button>' +
+      '<div class="sendprev" id="sendprev" hidden><p class="sendprevtx" id="sendprevtx"></p>' +
+        '<p class="sendprevhint">위 글을 길게 눌러 복사한 뒤 카톡방에 붙여넣기 해 주세요.</p></div>' +
     '</section>';
 
   var calendarHtml =
@@ -3151,7 +3157,7 @@
   }
   function sendCopied(ok){
     var sub = document.getElementById('sbsub');
-    var msg = ok ? '복사됐어요! 카톡방에 바로 붙여넣기 하세요' : '카톡방에 길게 눌러 붙여넣기 해 주세요';
+    var msg = ok ? '복사됐어요! 카톡방에 바로 붙여넣기 하세요' : '아래 글을 길게 눌러 복사한 뒤 카톡방에 붙여넣기 해 주세요';
     showToast(msg, !ok);
     if (sub){
       sub.textContent = msg;
@@ -3164,6 +3170,9 @@
     var fallback = function(){
       if (copied) return;
       copied = true;
+      /* 공유 시트가 없거나 막혔을 때: 클립보드 복사 + 긴 눌러 복사할 수 있는 글도 같이 보여 준다 */
+      var box = document.getElementById('sendprev'), tx = document.getElementById('sendprevtx');
+      if (box && tx) { tx.textContent = txt; box.hidden = false; }
       sendCopy(txt, sendCopied);
     };
     if (navigator.share){
