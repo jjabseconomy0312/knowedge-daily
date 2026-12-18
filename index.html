@@ -734,6 +734,29 @@
     .tab .ei{margin-right:2px}
   }
   @media (prefers-color-scheme:dark){ .lntrack,.lnintro{box-shadow:none} }
+
+  /* ---------- 💡 듣기 전 미리 알아보기 ---------- */
+  .pvcard{margin:10px 0 4px;background:var(--card);border:1px solid var(--accentline);border-radius:var(--r);box-shadow:var(--sh);overflow:hidden}
+  .pvhead{display:flex;align-items:center;gap:8px;width:100%;margin:0;border:0;background:transparent;font-family:inherit;color:var(--ink);text-align:left;padding:12px 13px;cursor:pointer;-webkit-tap-highlight-color:transparent}
+  .pvhead:active{background:var(--card2)}
+  .pvico{flex:0 0 auto;font-size:16px;line-height:1}
+  .pvtit{flex:0 0 auto;font-size:14px;font-weight:900;letter-spacing:-.03em;line-height:1.3;white-space:nowrap}
+  .pvsub{flex:1 1 auto;min-width:0;font-size:11px;font-weight:700;letter-spacing:-.02em;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .pvcar{flex:0 0 auto;font-size:12px;line-height:1;color:var(--accent);transition:transform .18s ease}
+  .pvcard.collapsed .pvcar{transform:rotate(-90deg)}
+  .pvcard.collapsed .pvbody{display:none}
+  .pvbody{padding:0 13px 13px}
+  .pvlead{margin:0 0 9px;font-size:12.5px;font-weight:800;line-height:1.55;letter-spacing:-.02em;color:var(--accent);word-break:keep-all;overflow-wrap:break-word}
+  .pvlist{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:7px}
+  .pvitem{display:flex;align-items:flex-start;gap:9px;background:var(--card2);border:1px solid var(--line2);border-radius:11px;padding:9px 10px}
+  .pvemoji{flex:0 0 auto;font-size:17px;line-height:1.35}
+  .pvtxt{flex:1 1 auto;min-width:0}
+  .pvti{display:block;font-size:13px;font-weight:900;line-height:1.42;letter-spacing:-.02em;color:var(--ink);margin:0 0 2px;word-break:keep-all;overflow-wrap:break-word}
+  .pvbd{margin:0;font-size:12.5px;line-height:1.62;color:var(--ink2);word-break:keep-all;overflow-wrap:break-word}
+  .pvtip{margin:9px 0 0;padding:8px 10px;border-radius:10px;background:var(--accentbg);border:1px solid var(--accentline);
+    font-size:12px;line-height:1.58;font-weight:700;letter-spacing:-.01em;color:var(--ink2);word-break:keep-all;overflow-wrap:break-word}
+  .pvtip .pvtipi{margin-right:3px}
+  @media (prefers-color-scheme:dark){ .pvcard{box-shadow:none} }
 </style>
 </head>
 <body>
@@ -1419,6 +1442,34 @@
     }).join('') +
     '<div class="pfoot"><small>이 탭의 듣기와 문제는 <b>미션·적립금·달력 도장</b>에 반영되지 않아요. 들으면서 참고하는 연습용입니다.<br>문장 사이는 쉬지 않고 바로 이어지고, 발음과 속도는 위 버튼에서 바꿀 수 있어요.</small></div>';
 
+  /* ---------------- 💡 듣기 전 미리 알아보기 (issue.preview) ----------------
+     영어를 듣기 전에 배경지식을 쉽게 훑어보는 접이식 카드. 읽기 탭과 듣기 평가 탭 맨 위에 같은 내용으로 놓는다. */
+  function previewHtml(scope){
+    var pv = ISSUE.preview;
+    var items = (pv && pv.items) || [];
+    if (!pv || !items.length) return '';
+    var bodyId = 'pvbody-' + scope;
+    return '<section class="pvcard" data-pvcard="' + esc(scope) + '">' +
+      '<button class="pvhead" type="button" aria-expanded="true" aria-controls="' + bodyId + '">' +
+        '<span class="pvico" aria-hidden="true">💡</span>' +
+        '<span class="pvtit">듣기 전 미리 알아보기</span>' +
+        '<span class="pvsub">배경지식 ' + items.length + '가지</span>' +
+        '<span class="pvcar" aria-hidden="true">▾</span>' +
+      '</button>' +
+      '<div class="pvbody" id="' + bodyId + '">' +
+        (pv.lead ? '<p class="pvlead">' + esc(pv.lead) + '</p>' : '') +
+        '<ul class="pvlist">' + items.map(function(it){
+          return '<li class="pvitem">' +
+            '<span class="pvemoji" aria-hidden="true">' + esc(it.emoji || '•') + '</span>' +
+            '<div class="pvtxt"><b class="pvti">' + esc(it.title || '') + '</b>' +
+            '<p class="pvbd">' + esc(it.body || '') + '</p></div>' +
+          '</li>';
+        }).join('') + '</ul>' +
+        (pv.tip ? '<p class="pvtip"><span class="pvtipi" aria-hidden="true">🎧</span> ' + esc(pv.tip) + '</p>' : '') +
+      '</div>' +
+    '</section>';
+  }
+
   /* 사용자 요청: ‘오늘의 5분 핵심 브리핑’ 섹션은 화면에서 그리지 않는다. */
 
   /* 히어로를 다시 그리기 전에, 지금 슬롯에 놓인 원문 링크(파일에 적어 둔 정적 <a>)를 보관함으로 되돌린다 */
@@ -1464,6 +1515,7 @@
       '<button class="tab" data-tab="mission" role="tab"><span class="ei">🏆</span>미션</button>' +
     '</nav>' +
     '<section class="panel on" id="panel-read">' +
+      previewHtml('read') +
       '<div class="toolbar"><div class="seg" id="viewseg"><button data-view="en">🇬🇧 원문+뜻</button><button data-view="both">🔀 한영 대조</button><button data-view="ko">🇰🇷 한국어 해설</button></div></div>' +
       readHtml +
       '<div class="pfoot"><small>문장을 누르면 그 문장만 들려줍니다.<br>Part 1·2·3은 파트마다 여성·남성 목소리가 번갈아 나오고, 날마다 그 순서가 바뀝니다.</small></div>' +
@@ -1485,7 +1537,7 @@
       quizHtml +
       '<div class="pfoot"><button class="reset" id="reset">' + (IS_TODAY ? '오늘' : '이 날짜') + ' 기록 초기화</button></div>' +
     '</section>' +
-    '<section class="panel" id="panel-listen">' + lnPanelHtml + '</section>' +
+    '<section class="panel" id="panel-listen">' + previewHtml('listen') + lnPanelHtml + '</section>' +
     '<section class="panel" id="panel-mission">' +
       missionCardHtml +
       sendCardHtml +
@@ -1498,6 +1550,26 @@
 
   /* 이 날짜의 원문 링크를 히어로에 놓는다 (파일에 적힌 정적 <a href>를 그대로 옮겨 쓴다) */
   mountSrcLink(ISSUE);
+
+  /* 💡 듣기 전 미리 알아보기: 머리줄을 누르면 접고 펼친다. 읽기·듣기 평가 두 카드가 같은 상태를 따른다. */
+  var pvOpen = true;
+  function syncPreview(){
+    [].slice.call(app.querySelectorAll('.pvcard')).forEach(function(card){
+      card.classList.toggle('collapsed', !pvOpen);
+      var head = card.querySelector('.pvhead');
+      if (head) head.setAttribute('aria-expanded', pvOpen ? 'true' : 'false');
+      var body = card.querySelector('.pvbody');
+      if (body) body.hidden = !pvOpen;
+    });
+  }
+  [].slice.call(app.querySelectorAll('.pvhead')).forEach(function(btn){
+    btn.addEventListener('click', function(e){
+      e.preventDefault();
+      pvOpen = !pvOpen;
+      syncPreview();
+    });
+  });
+  syncPreview();
 
   /* ---------------- progress ---------------- */
   var scoreEl = document.getElementById('scorev');
