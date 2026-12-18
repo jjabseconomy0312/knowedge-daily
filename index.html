@@ -741,12 +741,10 @@
   .pvhead:active{background:var(--card2)}
   .pvico{flex:0 0 auto;font-size:16px;line-height:1}
   .pvtit{flex:0 0 auto;font-size:14px;font-weight:900;letter-spacing:-.03em;line-height:1.3;white-space:nowrap}
-  .pvsub{flex:1 1 auto;min-width:0;font-size:11px;font-weight:700;letter-spacing:-.02em;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  .pvcar{flex:0 0 auto;font-size:12px;line-height:1;color:var(--accent);transition:transform .18s ease}
+  .pvcar{flex:0 0 auto;margin-left:auto;font-size:12px;line-height:1;color:var(--accent);transition:transform .18s ease}
   .pvcard.collapsed .pvcar{transform:rotate(-90deg)}
   .pvcard.collapsed .pvbody{display:none}
   .pvbody{padding:0 13px 13px}
-  .pvlead{margin:0 0 9px;font-size:12.5px;font-weight:800;line-height:1.55;letter-spacing:-.02em;color:var(--accent);word-break:keep-all;overflow-wrap:break-word}
   .pvlist{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:7px}
   .pvitem{display:flex;align-items:flex-start;gap:9px;background:var(--card2);border:1px solid var(--line2);border-radius:11px;padding:9px 10px}
   .pvemoji{flex:0 0 auto;font-size:17px;line-height:1.35}
@@ -756,6 +754,24 @@
   .pvtip{margin:9px 0 0;padding:8px 10px;border-radius:10px;background:var(--accentbg);border:1px solid var(--accentline);
     font-size:12px;line-height:1.58;font-weight:700;letter-spacing:-.01em;color:var(--ink2);word-break:keep-all;overflow-wrap:break-word}
   .pvtip .pvtipi{margin-right:3px}
+  /* 📖 더 자세히 보기 — 누르면 심화 배경지식 + 배울 점 카드가 펼쳐진다(기본은 접힘) */
+  .pvmorebtn{display:flex;align-items:center;justify-content:center;gap:5px;width:100%;min-height:44px;margin:9px 0 0;padding:10px 12px;
+    border:1px solid var(--accentline);border-radius:10px;background:var(--accentbg);color:var(--ink);
+    font-family:inherit;font-size:12.5px;font-weight:800;letter-spacing:-.02em;line-height:1.3;cursor:pointer;
+    -webkit-tap-highlight-color:transparent;transition:background .15s,transform .12s}
+  .pvmorebtn:active{transform:scale(.985)}
+  .pvmorebtn.open{background:var(--card2)}
+  .pvdeep{margin:8px 0 0;display:flex;flex-direction:column;gap:8px}
+  .deepcard{background:var(--card2);border:1px solid var(--line2);border-radius:12px;padding:11px 11px 10px;animation:deepin .24s ease both}
+  .deepcard:nth-child(2){animation-delay:.06s}
+  @keyframes deepin{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:none}}
+  .deephead{display:flex;align-items:flex-start;gap:8px}
+  .deepemoji{flex:0 0 auto;font-size:18px;line-height:1.35}
+  .deepti{flex:1 1 auto;min-width:0;font-size:13.5px;font-weight:900;line-height:1.42;letter-spacing:-.02em;color:var(--ink);word-break:keep-all;overflow-wrap:break-word}
+  .deepbd{margin:6px 0 0;font-size:12.5px;line-height:1.68;color:var(--ink2);word-break:keep-all;overflow-wrap:break-word}
+  .deeptake{margin:9px 0 0;padding:8px 10px;border-radius:10px;background:var(--accentbg);border:1px solid var(--accentline);
+    font-size:12.5px;line-height:1.6;font-weight:700;letter-spacing:-.01em;color:var(--ink);word-break:keep-all;overflow-wrap:break-word}
+  .deeptakek{font-weight:900}
   @media (prefers-color-scheme:dark){ .pvcard{box-shadow:none} }
 </style>
 </head>
@@ -1448,16 +1464,16 @@
     var pv = ISSUE.preview;
     var items = (pv && pv.items) || [];
     if (!pv || !items.length) return '';
+    var deep = (pv && pv.deep) || [];
     var bodyId = 'pvbody-' + scope;
+    var deepId = 'pvdeep-' + scope;
     return '<section class="pvcard" data-pvcard="' + esc(scope) + '">' +
       '<button class="pvhead" type="button" aria-expanded="true" aria-controls="' + bodyId + '">' +
         '<span class="pvico" aria-hidden="true">💡</span>' +
         '<span class="pvtit">듣기 전 미리 알아보기</span>' +
-        '<span class="pvsub">배경지식 ' + items.length + '가지</span>' +
         '<span class="pvcar" aria-hidden="true">▾</span>' +
       '</button>' +
       '<div class="pvbody" id="' + bodyId + '">' +
-        (pv.lead ? '<p class="pvlead">' + esc(pv.lead) + '</p>' : '') +
         '<ul class="pvlist">' + items.map(function(it){
           return '<li class="pvitem">' +
             '<span class="pvemoji" aria-hidden="true">' + esc(it.emoji || '•') + '</span>' +
@@ -1466,6 +1482,15 @@
           '</li>';
         }).join('') + '</ul>' +
         (pv.tip ? '<p class="pvtip"><span class="pvtipi" aria-hidden="true">🎧</span> ' + esc(pv.tip) + '</p>' : '') +
+        (deep.length ? '<button class="pvmorebtn" type="button" aria-expanded="false" aria-controls="' + deepId + '">📖 더 자세히 보기 ▾</button>' +
+        '<div class="pvdeep" id="' + deepId + '" hidden>' + deep.map(function(d){
+          return '<article class="deepcard">' +
+            '<div class="deephead"><span class="deepemoji" aria-hidden="true">' + esc(d.emoji || '💡') + '</span>' +
+              '<b class="deepti">' + esc(d.title || '') + '</b></div>' +
+            '<p class="deepbd">' + esc(d.body || '') + '</p>' +
+            (d.takeaway ? '<p class="deeptake"><b class="deeptakek">💡 배울 점</b> ' + esc(d.takeaway) + '</p>' : '') +
+          '</article>';
+        }).join('') + '</div>' : '') +
       '</div>' +
     '</section>';
   }
@@ -1570,6 +1595,29 @@
     });
   });
   syncPreview();
+
+  /* 📖 더 자세히 보기: 누르면 심화 카드(제목·본문·💡 배울 점)가 펼쳐지고 버튼이 ‘접기 ▴’로 바뀐다.
+     읽기·듣기 평가 두 카드가 같은 펼침 상태를 따르고, 날짜를 바꾸면 기본(접힘)으로 돌아간다. */
+  var pvMoreOpen = false;
+  function syncPreviewMore(){
+    [].slice.call(app.querySelectorAll('.pvcard')).forEach(function(card){
+      var btn = card.querySelector('.pvmorebtn');
+      var box = card.querySelector('.pvdeep');
+      if (!btn || !box) return;
+      btn.classList.toggle('open', pvMoreOpen);
+      btn.setAttribute('aria-expanded', pvMoreOpen ? 'true' : 'false');
+      btn.textContent = pvMoreOpen ? '접기 ▴' : '📖 더 자세히 보기 ▾';
+      box.hidden = !pvMoreOpen;
+    });
+  }
+  [].slice.call(app.querySelectorAll('.pvmorebtn')).forEach(function(btn){
+    btn.addEventListener('click', function(e){
+      e.preventDefault();
+      pvMoreOpen = !pvMoreOpen;
+      syncPreviewMore();
+    });
+  });
+  syncPreviewMore();
 
   /* ---------------- progress ---------------- */
   var scoreEl = document.getElementById('scorev');
