@@ -717,8 +717,19 @@
   .lnbtn:active:not([disabled]){transform:scale(.97)}
   .lnnow{margin-left:auto;font-size:11px;font-weight:700;color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap}
   .lnqwrap{margin-top:12px;border-top:1px dashed var(--line);padding-top:3px}
-  .lnq{background:var(--card2);border-color:var(--line2);box-shadow:none;margin:11px 0 0}
-  .lnq .qnum{font-size:11px}
+  .lnq{background:var(--card2);border-color:var(--line2);box-shadow:none;margin:11px 0 0;padding:15px 14px}
+  .lnq .qnum{font-size:12px}
+  .lnq .qstate{font-size:12px}
+  /* 듣기 평가 보기 가독성 확대: 선택지 글자 15→17.5px, 줄간격 1.5→1.6, 버튼 여백·간격 확대 */
+  .lnq .qstmt{font-size:18px;line-height:1.62;word-break:keep-all;overflow-wrap:break-word}
+  .lnq .mclist{gap:10px;margin-top:13px}
+  .lnq .mcbtn{grid-template-columns:24px minmax(0,1fr);gap:10px;font-size:17.5px;line-height:1.6;padding:15px 14px;border-radius:14px;overflow-wrap:break-word}
+  .lnq .mcbtn em{font-size:15px;line-height:28px}
+  .lnq .fb{font-size:15px;line-height:1.65;padding:11px 13px;border-radius:11px}
+  .lnq .fb .fbr{font-size:14.5px;line-height:1.68;margin-top:8px}
+  .lnq .fbwhy{margin-top:9px;gap:7px}
+  .lnq .fbwhy li{grid-template-columns:20px minmax(0,1fr);gap:8px;font-size:14.5px;line-height:1.62}
+  .lnq .fbwhy em{font-size:14px}
   .lnscrbtn{display:block;width:100%;margin-top:12px;font-family:inherit;font-size:12px;font-weight:800;color:var(--muted);
     border:1px dashed var(--line);background:transparent;border-radius:10px;padding:9px;cursor:pointer;letter-spacing:-.02em}
   .lnscrbtn:active{background:var(--card2)}
