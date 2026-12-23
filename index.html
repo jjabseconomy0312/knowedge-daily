@@ -784,6 +784,61 @@
     font-size:12.5px;line-height:1.6;font-weight:700;letter-spacing:-.01em;color:var(--ink);word-break:keep-all;overflow-wrap:break-word}
   .deeptakek{font-weight:900}
   @media (prefers-color-scheme:dark){ .pvcard{box-shadow:none} }
+
+  /* ---------- 🗣 단문 Q&A 10문항 + 전화영어 연습 (2026-12-22호 전용) ---------- */
+  .tabs{flex-wrap:wrap}
+  .tab-qa{flex:1 1 100%;font-size:12.5px;letter-spacing:-.02em;padding:12px 8px;min-height:44px;
+    background:var(--accentbg);border-color:var(--accentline);color:var(--accent);font-weight:900}
+  .tab-qa:active{transform:scale(.985)}
+  .tab-qa.on{background:var(--accent);border-color:var(--accent);color:#fffdf9}
+  @media (prefers-color-scheme:dark){ .tab-qa.on{color:#16130c} }
+  .qaintro{background:var(--card);border:1px solid var(--accentline);border-radius:var(--r);padding:13px 14px;margin:8px 0 11px;box-shadow:var(--sh)}
+  .qaintro .qatitle{display:block;font-family:Hahmlet,Georgia,serif;font-size:16px;font-weight:700;letter-spacing:-.02em;color:var(--ink)}
+  .qaintro p{margin:6px 0 0;font-size:12.5px;line-height:1.62;color:var(--ink2);word-break:keep-all;overflow-wrap:break-word}
+  .qaintro p b{display:inline;font-weight:900;color:var(--ink)}
+  .qaintro .qaprog{margin:10px 0 0;padding:8px 10px;border-radius:10px;background:var(--card2);border:1px dashed var(--line);font-size:12.5px;font-weight:700;color:var(--ink2)}
+  .qaintro .qaprog b{font-family:Georgia,serif;font-size:16px;color:var(--accent);font-weight:700}
+  .qaintro .qahowto{display:inline-block;margin-top:9px;font-size:11px;font-weight:800;color:var(--accent);
+    background:var(--accentbg);border:1px solid var(--accentline);border-radius:8px;padding:3px 8px;line-height:1.5}
+  .qacard{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:13px 13px 12px;margin:0 0 11px;box-shadow:var(--sh)}
+  .qacard.done{border-color:var(--accentline)}
+  .qahead{display:flex;align-items:center;gap:7px;flex-wrap:wrap;margin:0 0 8px}
+  .qanum{flex:0 0 auto;font-family:Georgia,serif;font-size:12px;font-weight:700;letter-spacing:.02em;color:var(--accent);
+    background:var(--accentbg);border:1px solid var(--accentline);border-radius:999px;padding:2px 9px;font-variant-numeric:tabular-nums}
+  .qacard.done .qanum{background:var(--okbg);border-color:var(--ok);color:var(--ok)}
+  .qatag{flex:0 0 auto;font-size:10.5px;font-weight:800;letter-spacing:-.02em;color:var(--ink2);
+    background:var(--card2);border:1px solid var(--line);border-radius:999px;padding:2px 8px;white-space:nowrap}
+  .qadone{margin-left:auto;font-size:11px;font-weight:800;color:var(--ok);white-space:nowrap}
+  .qaq{font-family:Georgia,"Iowan Old Style","Times New Roman",serif;font-size:18px;line-height:1.5;font-weight:700;
+    color:var(--ink);margin:0 0 10px;letter-spacing:-.005em;word-break:break-word;overflow-wrap:break-word}
+  .qabtns{display:flex;gap:7px;flex-wrap:wrap;align-items:center;margin:0 0 8px}
+  .qabtn{font-family:inherit;font-size:12.5px;font-weight:800;letter-spacing:-.02em;color:var(--ink2);
+    border:1px solid var(--line);background:var(--card2);border-radius:10px;padding:9px 11px;min-height:40px;cursor:pointer;
+    -webkit-tap-highlight-color:transparent;transition:background .15s,border-color .15s,transform .1s}
+  .qabtn:active{transform:scale(.98)}
+  .qabtn[aria-expanded="true"]{background:var(--accentbg);border-color:var(--accentline);color:var(--accent)}
+  .qahint{margin:0 0 9px;padding:9px 11px;border-radius:10px;background:var(--card2);border:1px solid var(--line2);
+    font-size:13px;line-height:1.6;color:var(--ink2);word-break:keep-all;overflow-wrap:break-word}
+  .qaans{display:block;width:100%;min-height:62px;margin:0 0 9px;padding:10px 12px;resize:vertical;
+    font-family:Georgia,"Iowan Old Style","Times New Roman",serif;font-size:16px;line-height:1.5;color:var(--ink);
+    background:var(--card2);border:1.5px dashed var(--accentline);border-radius:11px;
+    -webkit-appearance:none;appearance:none}
+  .qaans:focus{outline:none;border-style:solid;border-color:var(--accent);background:var(--card);box-shadow:0 0 0 3px var(--accentbg)}
+  .qaans::placeholder{color:var(--muted);font-family:Pretendard,sans-serif;font-size:13px;letter-spacing:-.01em}
+  .qaexbox{margin:2px 0 0;padding:11px 12px;border-radius:11px;background:var(--accentbg);border:1px solid var(--accentline);animation:deepin .22s ease both}
+  .qaexen{font-family:Georgia,"Iowan Old Style","Times New Roman",serif;font-size:16px;line-height:1.5;font-weight:700;color:var(--ink);margin:0;word-break:break-word;overflow-wrap:break-word}
+  .qaexko{margin:4px 0 0;font-size:13px;line-height:1.55;color:var(--ink2);word-break:keep-all;overflow-wrap:break-word}
+  .qakey{margin:8px 0 0;padding:7px 9px;border-radius:9px;background:var(--card);border:1px dashed var(--accentline);
+    font-size:12.5px;line-height:1.55;color:var(--ink2);word-break:keep-all;overflow-wrap:break-word}
+  .qakey b{font-weight:900;color:var(--accent)}
+  .qaexbox .qabtn{background:var(--card)}
+  .qacall{display:flex;align-items:center;justify-content:center;gap:8px;margin:16px 0 0;padding:15px 14px;border-radius:14px;
+    background:var(--navy);color:var(--bg);text-decoration:none;font-weight:900;font-size:16px;letter-spacing:-.03em;
+    box-shadow:0 14px 26px -20px rgba(19,35,73,.9);transition:transform .1s;text-align:center;word-break:keep-all}
+  .qacall:active{transform:scale(.985)}
+  @media (max-width:420px){ .qacall{font-size:15px;padding:14px 12px} }
+  .qanote{margin:9px 2px 0;font-size:11.5px;line-height:1.55;color:var(--muted);text-align:center;word-break:keep-all;overflow-wrap:break-word}
+  @media (prefers-color-scheme:dark){ .qacard,.qaintro{box-shadow:none} }
 </style>
 </head>
 <body>
@@ -824,6 +879,155 @@
   else if (ROOT && ROOT.issue) DAYS = [{ issue: ROOT.issue, sections: ROOT.sections, vocab: ROOT.vocab, glossary: ROOT.glossary, quiz: ROOT.quiz }];
   DAYS = DAYS.filter(function(d){ return d && d.issue && d.issue.date; });
   DAYS.sort(function(a, b){ return a.issue.date < b.issue.date ? -1 : (a.issue.date > b.issue.date ? 1 : 0); });
+
+  /* ---------------- 🗣 단문 Q&A 10문항 + 전화영어 연습 (2026-12-22호 전용) ----------------
+     활동지처럼 짧은 영어 질문 10개에 본문에서 답을 찾아 한 줄로 답한다.
+     Q1~Q4 사실 확인 · Q5~Q8 이유·설명 · Q9~Q10 내 생각(오늘 핵심 단어 1개).
+     답은 tk.qa.<날짜>.q<N> 키에 하나씩 따로 저장한다(기존 tk.<날짜>.* 키와 섞이지 않음). */
+  var QA10 = {
+  "2026-12-22": {
+    "date": "2026-12-22",
+    "items": [
+      {
+        "n": 1,
+        "tag": "사실 확인",
+        "q": "What did Trump's control rest on?",
+        "hint": "수년 동안 트럼프가 자기 당을 장악한 힘은 무엇에 기대고 있었나요? — Part 1 첫 문장을 찾아보세요.",
+        "a": "It rested mainly on fear.",
+        "aKo": "주로 두려움에 기대고 있었어요.",
+        "key": "rest on",
+        "keyKo": "~에 바탕을 두다, ~에 기대다"
+      },
+      {
+        "n": 2,
+        "tag": "사실 확인",
+        "q": "Who did a Senate committee question about Nvidia chips?",
+        "hint": "지난주 상원 위원회가 엔비디아 칩 수출 문제로 화를 내며 추궁한 사람은 누구인가요? — 직함과 이름을 함께 써 보세요.",
+        "a": "Commerce Secretary Howard Lutnick.",
+        "aKo": "하워드 러트닉 상무장관이에요.",
+        "key": "Commerce Secretary",
+        "keyKo": "(미국) 상무장관"
+      },
+      {
+        "n": 3,
+        "tag": "사실 확인",
+        "q": "What did both houses of Congress overturn?",
+        "hint": "의회의 상원과 하원이 모두 뒤집은 것은 무엇인가요? — 어떤 법안에 대한 거부권이었는지도 함께 써 보세요.",
+        "a": "They overturned Trump's veto of the Epstein files bill.",
+        "aKo": "트럼프가 엡스타인 파일 법안에 쓴 거부권을 뒤집었어요.",
+        "key": "overturn a veto",
+        "keyKo": "거부권을 뒤집다"
+      },
+      {
+        "n": 4,
+        "tag": "사실 확인",
+        "q": "What does Congress plan to investigate?",
+        "hint": "의회는 우크라이나와 이란, 그리고 또 무엇을 조사할 계획인가요? — Part 2 첫 문장을 찾아보세요.",
+        "a": "Ukraine, Iran and Trump's family's shady deals.",
+        "aKo": "우크라이나, 이란, 그리고 트럼프 일가의 수상한 거래예요.",
+        "key": "investigate",
+        "keyKo": "조사하다"
+      },
+      {
+        "n": 5,
+        "tag": "이유·설명",
+        "q": "Why did Republicans refuse to impeach Trump?",
+        "hint": "국회의사당 습격 뒤에도 공화당 의원들이 탄핵 투표를 거부한 이유는요? — 오늘 단어 political suicide를 넣어 답해 보세요.",
+        "a": "Because they thought taking him on would be political suicide.",
+        "aKo": "그에게 맞서는 것이 정치적 자살이 될 거라고 생각했기 때문이에요.",
+        "key": "political suicide",
+        "keyKo": "정치적 자살"
+      },
+      {
+        "n": 6,
+        "tag": "이유·설명",
+        "q": "Why did ‘the spell’ break after the midterms?",
+        "hint": "지난달 중간선거 뒤 ‘마법’이 깨진 이유는요? — 공화당이 어떻게 됐는지, 의원들의 마음이 어떻게 바뀌었는지 한 문장으로.",
+        "a": "Because his party was crushed, so Republicans were no longer afraid.",
+        "aKo": "그의 당이 참패해서, 공화당 의원들이 더 이상 두려워하지 않게 됐기 때문이에요.",
+        "key": "crush",
+        "keyKo": "완전히 이기다, 짓밟다"
+      },
+      {
+        "n": 7,
+        "tag": "이유·설명",
+        "q": "How did Lutnick try to save himself?",
+        "hint": "러트닉 상무장관이 자기만 살리려고 베선트 재무장관에게 어떻게 했나요? — 오늘 배운 표현 하나로 짧게.",
+        "a": "He tried to throw Bessent under the bus.",
+        "aKo": "베선트 장관에게 책임을 떠넘기려 했어요.",
+        "key": "throw ... under the bus",
+        "keyKo": "~에게 책임을 떠넘기다"
+      },
+      {
+        "n": 8,
+        "tag": "이유·설명",
+        "q": "Why are other countries quietly making new plans?",
+        "hint": "다른 나라들이 조용히 새 계획을 세우고 있는 한 가지 목표는 무엇인가요? — Part 3 둘째·셋째 문장을 찾아보세요.",
+        "a": "To depend less on America.",
+        "aKo": "미국에 덜 기대기 위해서예요.",
+        "key": "depend less on",
+        "keyKo": "~에 덜 기대다"
+      },
+      {
+        "n": 9,
+        "tag": "내 생각",
+        "q": "Would you stand up to Trump too? Why?",
+        "hint": "내 생각을 짧은 한 문장으로! 오늘 단어 self-preservation(자기 보존)을 꼭 넣어 보세요.",
+        "a": "I rather think so — self-preservation is stronger than fear.",
+        "aKo": "저는 그렇다고 봐요. 자기 보존이 두려움보다 강하니까요.",
+        "key": "I rather think ...",
+        "keyKo": "저는 (오히려) 그렇게 봐요 — 영국식 말투"
+      },
+      {
+        "n": 10,
+        "tag": "내 생각",
+        "q": "Is Trump out of step with voters? What should he do?",
+        "hint": "트럼프가 유권자들과 어긋나 있다고 생각하나요? 그렇다면 그는 무엇을 해야 할까요? — out of step with를 써서 의견을 말해 보세요.",
+        "a": "Yes, he is out of step with voters, so he should listen more.",
+        "aKo": "네, 유권자들과 어긋나 있으니 더 귀 기울여야 해요.",
+        "key": "out of step with",
+        "keyKo": "~와 발을 맞추지 못하는, ~와 어긋난"
+      }
+    ]
+  }
+};
+
+  function qaPanelHtml(QA){
+    var cards = QA.items.map(function(it){
+      var id = 'qa-' + it.n;
+      return '<article class="qacard" data-qa="' + it.n + '">' +
+        '<div class="qahead"><span class="qanum">Q' + it.n + '</span><span class="qatag">' + esc(it.tag) + '</span><span class="qadone" data-qadone hidden>✅ 썼어요</span></div>' +
+        '<p class="qaq">' + esc(it.q) + '</p>' +
+        '<div class="qabtns">' +
+          '<button class="qabtn" type="button" data-qasay="q">🔊 질문 듣기</button>' +
+          '<button class="qabtn" type="button" data-qahint aria-expanded="false" aria-controls="' + id + '-hint">🇰🇷 한글 힌트 ▾</button>' +
+        '</div>' +
+        '<p class="qahint" id="' + id + '-hint" hidden>' + esc(it.hint) + '</p>' +
+        '<textarea class="qaans" data-qainput="' + it.n + '" rows="2" placeholder="Write your answer in English…" aria-label="Q' + it.n + ' 답 쓰기" spellcheck="false" autocomplete="off" autocapitalize="off"></textarea>' +
+        '<div class="qabtns">' +
+          '<button class="qabtn" type="button" data-qaex aria-expanded="false" aria-controls="' + id + '-ex">예시 답안 보기 ▾</button>' +
+        '</div>' +
+        '<div class="qaexbox" id="' + id + '-ex" hidden>' +
+          '<p class="qaexen">' + esc(it.a) + '</p>' +
+          '<p class="qaexko">' + esc(it.aKo) + '</p>' +
+          '<p class="qakey"><b>🔑 ' + esc(it.key) + '</b> — ' + esc(it.keyKo) + '</p>' +
+          '<div class="qabtns" style="margin:8px 0 0"><button class="qabtn" type="button" data-qasay="a">🔊 예시 답안 듣기</button></div>' +
+        '</div>' +
+      '</article>';
+    }).join('');
+    return '<section class="qaintro">' +
+        '<b class="qatitle">🗣 오늘의 단문 Q&A 10문항</b>' +
+        '<p>본문에서 답을 찾아 <b>짧은 영어로 직접</b> 써 보세요. Q1~Q4는 본문에서 바로 찾고, Q5~Q8은 한 문장으로 설명하고, Q9~Q10은 오늘 핵심 단어를 넣어 내 생각을 말해요.</p>' +
+        '<p class="qaprog" id="qaprog" aria-live="polite">답 쓴 문항 <b>0</b> / ' + QA.items.length + '</p>' +
+        '<span class="qahowto">영어 질문 → 🇰🇷 한글 힌트 → ✍️ 답 쓰기 → 예시 답안 순서로 해 보세요</span>' +
+      '</section>' +
+      cards +
+      '<section class="qacallwrap">' +
+        '<a class="qacall" href="prompt:오늘 지식인사이드(12/22호) 단문 Q&A 10문항으로 영국식 10분 전화영어 시작해 줘. 짧은 질문부터 천천히 물어봐 줘.">📞 이 10문항으로 전화영어 시작</a>' +
+        '<p class="qanote">피클 앱 안에서만 통화가 연결되며, 외부 웹 링크에서는 단문 Q&A 쓰기·예시 답안 확인까지 바로 이용할 수 있어요.</p>' +
+      '</section>' +
+      '<div class="pfoot"><small>답은 적는 대로 이 기기에 자동 저장돼요.<br>이 단문 Q&A는 미션·적립금과 연결되지 않아요.</small></div>';
+  }
   if (!DAYS.length) {
     app.innerHTML = '<div class="loading">학습 데이터를 불러오지 못했어요.<br>잠시 뒤 다시 열어 주세요.</div>';
     return;
@@ -1050,6 +1254,7 @@
   var ISSUE = dayObj.issue;
   var P = 'tk.' + ISSUE.date + '.';
   var IS_TODAY = ISSUE.date === todayStr();
+  var QA = QA10[ISSUE.date] || null;   /* 12/22호에만 단문 Q&A 탭이 붙는다 */
   function dayName(){ return IS_TODAY ? '오늘' : relLabel(ISSUE.date); }
 
 
@@ -1549,6 +1754,7 @@
       '<button class="tab" data-tab="quiz" role="tab"><span class="ei">✍️</span>문제 풀이</button>' +
       '<button class="tab" data-tab="listen" role="tab"><span class="ei">🎧</span>듣기 평가</button>' +
       '<button class="tab" data-tab="mission" role="tab"><span class="ei">🏆</span>미션</button>' +
+      (QA ? '<button class="tab tab-qa" data-tab="qa" role="tab"><span class="ei">🗣</span>오늘의 단문 Q&A 10문항 · 전화영어 연습</button>' : '') +
     '</nav>' +
     '<section class="panel on" id="panel-read">' +
       previewHtml('read') +
@@ -1582,7 +1788,8 @@
       calendarHtml +
       recordHtml +
       '<div class="pfoot"><small>미션 기록은 이 기기와 서버에 함께 남습니다. 화면 아래 <b>💾 저장하기</b>를 누르면 그 순간 서버에도 바로 올라가서, 앱을 지우거나 다른 기기에서 열어도 기록이 살아납니다.<br>하루에 한 번, 듣기·단어·문제를 모두 끝내면 1,000원이 쌓여요.</small></div>' +
-    '</section>';
+    '</section>' +
+    (QA ? '<section class="panel" id="panel-qa">' + qaPanelHtml(QA) + '</section>' : '');
 
   /* 이 날짜의 원문 링크를 히어로에 놓는다 (파일에 적힌 정적 <a href>를 그대로 옮겨 쓴다) */
   mountSrcLink(ISSUE);
@@ -1629,6 +1836,76 @@
     });
   });
   syncPreviewMore();
+
+  /* ---------------- 🗣 단문 Q&A 10문항: 힌트·예시 답안 접기, 답 쓰기 저장, 발음 듣기 ---------------- */
+  if (QA) {
+    var QA_PRE = 'tk.qa.' + ISSUE.date + '.q';
+    var qaByN = {};
+    QA.items.forEach(function(it){ qaByN[it.n] = it; });
+    function qaCardOf(el){
+      var c = el;
+      while (c && (!c.classList || !c.classList.contains('qacard'))) c = c.parentNode;
+      return c;
+    }
+    var qaInputs = [].slice.call(app.querySelectorAll('[data-qainput]'));
+    function qaRefresh(){
+      var n = 0;
+      qaInputs.forEach(function(t){
+        var has = !!String(t.value || '').trim();
+        if (has) n++;
+        var card = qaCardOf(t);
+        if (card) {
+          card.classList.toggle('done', has);
+          var d = card.querySelector('[data-qadone]');
+          if (d) d.hidden = !has;
+        }
+      });
+      var pe = document.getElementById('qaprog');
+      if (pe) pe.innerHTML = '답 쓴 문항 <b>' + n + '</b> / ' + qaInputs.length;
+    }
+    qaInputs.forEach(function(t){
+      var n = t.getAttribute('data-qainput');
+      var saved = lsGet(QA_PRE + n);
+      if (saved != null) t.value = saved;
+      t.addEventListener('input', function(){
+        var v = t.value;
+        if (v.length > 500) { v = v.slice(0, 500); t.value = v; }
+        if (String(v).trim()) lsSet(QA_PRE + n, v); else lsDel(QA_PRE + n);
+        qaRefresh();
+      });
+    });
+    qaRefresh();
+    [].slice.call(app.querySelectorAll('[data-qahint]')).forEach(function(btn){
+      btn.addEventListener('click', function(){
+        var box = document.getElementById(btn.getAttribute('aria-controls'));
+        if (!box) return;
+        var open = box.hidden;
+        box.hidden = !open;
+        btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+        btn.textContent = open ? '🇰🇷 한글 힌트 ▴' : '🇰🇷 한글 힌트 ▾';
+      });
+    });
+    [].slice.call(app.querySelectorAll('[data-qaex]')).forEach(function(btn){
+      btn.addEventListener('click', function(){
+        var box = document.getElementById(btn.getAttribute('aria-controls'));
+        if (!box) return;
+        var open = box.hidden;
+        box.hidden = !open;
+        btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+        btn.textContent = open ? '예시 답안 접기 ▴' : '예시 답안 보기 ▾';
+      });
+    });
+    [].slice.call(app.querySelectorAll('[data-qasay]')).forEach(function(btn){
+      btn.addEventListener('click', function(){
+        var card = qaCardOf(btn);
+        if (!card) return;
+        var it = qaByN[card.getAttribute('data-qa')];
+        if (!it) return;
+        var isA = btn.getAttribute('data-qasay') === 'a';
+        speak(isA ? it.a : it.q, null, isA ? 'f' : 'm');
+      });
+    });
+  }
 
   /* ---------------- progress ---------------- */
   var scoreEl = document.getElementById('scorev');
