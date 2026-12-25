@@ -839,6 +839,137 @@
   @media (max-width:420px){ .qacall{font-size:15px;padding:14px 12px} }
   .qanote{margin:9px 2px 0;font-size:11.5px;line-height:1.55;color:var(--muted);text-align:center;word-break:keep-all;overflow-wrap:break-word}
   @media (prefers-color-scheme:dark){ .qacard,.qaintro{box-shadow:none} }
+
+  /* ---------- 단어 20개: 구역 소제목(본문 핵심 / 연관 단어) + 구분 칩 ---------- */
+  .vgrouphead{display:flex;align-items:center;gap:8px;margin:8px 2px 0;padding:4px 2px 0}
+  .vgrouphead[hidden]{display:none}
+  .vghic{font-size:15px;line-height:1}
+  .vghtx{font-size:13px;font-weight:900;letter-spacing:-.02em;color:var(--ink);line-height:1.4}
+  .vghtx b{font-family:Georgia,serif;color:var(--accent);margin-left:2px}
+  .vghtx small{display:inline;margin-left:6px;font-size:11px;font-weight:700;color:var(--muted);letter-spacing:-.01em}
+  .vtag{font-size:9.5px;font-weight:900;letter-spacing:-.01em;border-radius:5px;padding:1px 5px;border:1px solid var(--line);
+    color:var(--muted);background:var(--card2);white-space:nowrap;align-self:center}
+  .vtag.intext{color:var(--ok);border-color:var(--ok);background:var(--okbg)}
+  .vtag.topic{color:var(--accent);border-color:var(--accentline);background:var(--accentbg)}
+  .vtag.star{color:var(--warn);border-color:var(--warn);background:var(--warnbg)}
+
+  /* ---------- 🎬 유튜브 듣기 탭 (마블·코미디 영어 통합, 연습·감상용) ---------- */
+  .tab-yt{flex:1 1 100%;font-size:13px;letter-spacing:-.02em;padding:12px 8px;min-height:44px;
+    background:var(--card);border-color:var(--navy);color:var(--navy);font-weight:900}
+  .tab-yt:active{transform:scale(.985)}
+  .tab-yt.on{background:var(--navy);border-color:var(--navy);color:var(--bg)}
+  #panel-yt .ytintro{background:var(--card);border:1px solid var(--accentline);border-radius:var(--r);padding:13px 14px;margin:8px 0 11px;box-shadow:var(--sh)}
+  #panel-yt .ytintro > b{display:block;font-family:Hahmlet,Georgia,serif;font-size:16.5px;font-weight:700;letter-spacing:-.02em;color:var(--ink)}
+  #panel-yt .ytintro p{margin:6px 0 0;font-size:12.5px;line-height:1.62;color:var(--ink2);word-break:keep-all;overflow-wrap:break-word}
+  #panel-yt .ytintro p b{display:inline;font-weight:900;color:var(--ink)}
+  #panel-yt .ytnote{display:inline-block;margin-top:9px;font-size:11px;font-weight:800;color:var(--accent);background:var(--accentbg);
+    border:1px solid var(--accentline);border-radius:8px;padding:3px 8px;line-height:1.5}
+  #panel-yt .ytgenre{display:flex;gap:7px;margin:0 0 11px}
+  #panel-yt .ytgb{flex:1 1 0;min-width:0;min-height:56px;display:flex;align-items:center;gap:8px;text-align:left;
+    border:1.5px solid var(--line);background:var(--card);color:var(--ink2);border-radius:14px;padding:9px 10px;
+    font-family:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent;
+    transition:transform .12s,background .15s,border-color .15s,color .15s}
+  #panel-yt .ytgb:active{transform:scale(.97)}
+  #panel-yt .ytgb .ygi{flex:0 0 auto;font-size:19px;line-height:1}
+  #panel-yt .ytgb .ygtx{min-width:0;display:flex;flex-direction:column;gap:2px}
+  #panel-yt .ytgb .ygn{font-size:13.5px;font-weight:900;letter-spacing:-.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  #panel-yt .ytgb .ygs{font-size:10.5px;font-weight:700;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  #panel-yt .ytgb.on{background:var(--navy);border-color:var(--navy);color:var(--bg)}
+  #panel-yt .ytgb.on .ygs{color:inherit;opacity:.75}
+  @media (prefers-color-scheme:dark){ #panel-yt .ytgb.on{color:#0e0f12} }
+  #panel-yt .ytlist{display:flex;flex-direction:column;gap:9px}
+  #panel-yt .ytep{display:flex;align-items:center;gap:11px;width:100%;min-height:44px;text-align:left;
+    border:1px solid var(--line);background:var(--card);border-radius:15px;padding:8px;cursor:pointer;
+    font-family:inherit;color:var(--ink);box-shadow:var(--sh);-webkit-tap-highlight-color:transparent;transition:transform .12s,border-color .15s}
+  #panel-yt .ytep:active{transform:scale(.985)}
+  #panel-yt .ytthumb{position:relative;flex:0 0 112px;width:112px;aspect-ratio:16/9;border-radius:10px;overflow:hidden;background:var(--card2)}
+  #panel-yt .ytthumb img{width:100%;height:100%;object-fit:cover;display:block}
+  #panel-yt .ytdur{position:absolute;right:4px;bottom:4px;font-size:10px;font-weight:800;color:#fff;background:rgba(0,0,0,.72);
+    border-radius:5px;padding:1px 5px;font-variant-numeric:tabular-nums}
+  #panel-yt .yteptx{min-width:0;flex:1 1 auto;display:flex;flex-direction:column;gap:4px}
+  #panel-yt .ytepko{font-size:14px;font-weight:800;line-height:1.35;letter-spacing:-.02em;color:var(--ink);
+    display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+  #panel-yt .ytepm{font-size:11px;font-weight:700;color:var(--muted);line-height:1.4;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  #panel-yt .ytepm b{color:var(--accent);font-weight:800}
+  #panel-yt .ytgo{flex:0 0 auto;font-size:18px;line-height:1;color:var(--muted);opacity:.7}
+  #panel-yt .ytbar{display:flex;align-items:center;gap:8px;margin:2px 0 9px}
+  #panel-yt .ytback{display:inline-flex;align-items:center;gap:5px;min-height:44px;border:1px solid var(--line);
+    background:var(--card);color:var(--ink2);border-radius:11px;padding:0 13px;font-family:inherit;font-size:12.5px;font-weight:800;letter-spacing:-.02em;cursor:pointer}
+  #panel-yt .ytback:active{transform:scale(.97)}
+  #panel-yt .ytbartx{margin-left:auto;min-width:0;font-size:11.5px;font-weight:800;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  #panel-yt .ytstage{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:11px;box-shadow:var(--sh);margin-bottom:11px}
+  #panel-yt .ytvb{position:relative;border-radius:13px;overflow:hidden;background:#000;width:100%}
+  #panel-yt .ytvb video{display:block;width:100%;aspect-ratio:16/9;max-height:38vh;object-fit:contain;background:#000}
+  #panel-yt .ytcap{position:absolute;left:0;right:0;bottom:0;padding:20px 11px 8px;
+    background:linear-gradient(to top,rgba(0,0,0,.88) 0%,rgba(0,0,0,.74) 62%,rgba(0,0,0,0) 100%);
+    color:#fff;display:flex;flex-direction:column;gap:2px;pointer-events:none}
+  #panel-yt .ytcaptop{font-size:10px;font-weight:700;color:rgba(255,255,255,.8);display:flex;justify-content:space-between;gap:8px}
+  #panel-yt .ytcapen{font-size:15px;line-height:1.34;font-weight:700;letter-spacing:-.01em;text-wrap:pretty;text-shadow:0 1px 2px rgba(0,0,0,.55)}
+  #panel-yt .ytcapko{font-size:12px;line-height:1.4;color:rgba(255,255,255,.9);text-shadow:0 1px 2px rgba(0,0,0,.55)}
+  #panel-yt .ytlisten{display:flex;align-items:center;gap:8px;font-size:13.5px;font-weight:700}
+  #panel-yt .ytlisten2{font-size:11px;color:rgba(255,255,255,.78)}
+  #panel-yt .ytdot{width:8px;height:8px;border-radius:50%;background:#fff;flex:none;animation:ytpulse 1.6s ease-in-out infinite}
+  @keyframes ytpulse{0%,100%{opacity:1}50%{opacity:.25}}
+  #panel-yt .ytcontrols{display:flex;align-items:center;gap:7px;margin-top:9px}
+  #panel-yt .ytplay{flex:1 1 auto;min-height:46px;border:0;border-radius:13px;background:var(--navy);color:var(--bg);
+    font-family:inherit;font-size:15px;font-weight:900;letter-spacing:-.02em;cursor:pointer;padding:0 12px}
+  @media (prefers-color-scheme:dark){ #panel-yt .ytplay{color:#0e0f12} }
+  #panel-yt .ytplay:active{transform:scale(.98)}
+  #panel-yt .ytib{min-height:46px;border:1px solid var(--line);border-radius:13px;background:var(--card2);color:var(--ink);
+    font-family:inherit;font-size:12.5px;font-weight:800;letter-spacing:-.02em;padding:0 10px;white-space:nowrap;cursor:pointer}
+  #panel-yt .ytib:active{transform:scale(.97)}
+  #panel-yt .ytib[aria-pressed="true"],#panel-yt .ytib.on{background:var(--accentbg);border-color:var(--accentline);color:var(--accent)}
+  #panel-yt .ytseekrow{display:flex;align-items:center;gap:9px;margin-top:4px}
+  #panel-yt input[type=range].ytseek{-webkit-appearance:none;appearance:none;flex:1 1 auto;min-width:0;height:28px;background:transparent;margin:0}
+  #panel-yt input[type=range].ytseek::-webkit-slider-runnable-track{height:4px;border-radius:2px;background:var(--line)}
+  #panel-yt input[type=range].ytseek::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;width:20px;height:20px;border-radius:50%;
+    background:var(--navy);margin-top:-8px;border:2px solid var(--card)}
+  #panel-yt input[type=range].ytseek::-moz-range-track{height:4px;border-radius:2px;background:var(--line)}
+  #panel-yt input[type=range].ytseek::-moz-range-thumb{width:18px;height:18px;border-radius:50%;background:var(--navy);border:2px solid var(--card)}
+  #panel-yt .yttime{font-size:12px;color:var(--muted);font-weight:700;white-space:nowrap;font-variant-numeric:tabular-nums}
+  #panel-yt .ytsettings{display:flex;flex-wrap:wrap;gap:7px;align-items:center;margin-top:8px}
+  #panel-yt .ytsettings .seg{background:var(--card2)}
+  #panel-yt .ytsettings .seg button{padding:8px 10px;min-height:38px;font-size:12px}
+  #panel-yt .ytseglab{font-size:10.5px;font-weight:800;color:var(--muted);letter-spacing:-.01em}
+  #panel-yt .ytyt{margin-left:auto;font-size:11.5px;font-weight:800;color:var(--accent);text-decoration:none;padding:8px 2px;min-height:38px;display:inline-flex;align-items:center}
+  #panel-yt .ytinfo{display:flex;gap:10px;align-items:center;min-width:0;margin-top:9px;padding-top:9px;border-top:1px dashed var(--line)}
+  #panel-yt .ytinfo img{width:88px;height:50px;object-fit:cover;border-radius:9px;flex:none;background:var(--card2)}
+  #panel-yt .ytinfotx{min-width:0;display:flex;flex-direction:column;gap:3px}
+  #panel-yt .ytpill{align-self:flex-start;max-width:100%;font-size:10.5px;font-weight:800;color:var(--accent);background:var(--accentbg);
+    border:1px solid var(--accentline);border-radius:999px;padding:2px 8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  #panel-yt .ytinfo h2{margin:0;font-size:14px;font-weight:900;letter-spacing:-.02em;line-height:1.35;color:var(--ink);text-wrap:balance}
+  #panel-yt .ytinfo .ytquiet{font-size:11px;color:var(--muted);font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  #panel-yt .ytabout{margin:0 0 12px;font-size:12px;line-height:1.6;color:var(--muted);padding:0 2px}
+  #panel-yt .ytscript{display:flex;flex-direction:column;gap:10px}
+  #panel-yt .ytsrow{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 14px 8px;cursor:pointer;
+    scroll-margin-top:120px;transition:border-color .15s,box-shadow .15s}
+  #panel-yt .ytsrow.on{border-color:var(--accent);box-shadow:0 0 0 2px var(--accentbg)}
+  #panel-yt .ytsen{margin:0;font-family:Georgia,"Iowan Old Style","Times New Roman",serif;font-size:18px;line-height:1.55;font-weight:600;
+    letter-spacing:-.005em;color:var(--ink);word-break:break-word}
+  #panel-yt .ytsen .ytw{background:linear-gradient(180deg,transparent 70%,var(--accentbg) 70%);border-bottom:1.5px dotted var(--accent);border-radius:2px;padding-bottom:1px}
+  #panel-yt sup.ytstar{font-size:.62em;font-weight:800;margin-left:1px;vertical-align:super;line-height:0;color:var(--accent)}
+  #panel-yt .ytcapen .ytw{border-bottom:1.5px dotted rgba(255,255,255,.75);padding-bottom:1px}
+  #panel-yt .ytcapen sup.ytstar{color:#fff}
+  #panel-yt .ytsko{margin:7px 0 0;font-size:15.5px;line-height:1.6;color:var(--ink2);font-weight:480}
+  #panel-yt .ytnotes{margin-top:10px;padding-top:9px;border-top:1px dashed var(--line);display:flex;flex-direction:column;gap:6px}
+  #panel-yt .ytnote1{margin:0;font-size:14px;line-height:1.55;color:var(--ink2);padding-left:15px;text-indent:-15px}
+  #panel-yt .ytnote1 .st{font-weight:800;color:var(--accent);margin-right:4px}
+  #panel-yt .ytnote1 b{color:var(--ink);font-weight:800}
+  #panel-yt .ytsmeta{margin-top:6px;display:flex;flex-wrap:wrap;align-items:center;gap:2px 8px}
+  #panel-yt .ytstime{display:inline-flex;align-items:center;gap:4px;min-height:44px;font-size:13px;font-weight:800;color:var(--muted);font-variant-numeric:tabular-nums}
+  #panel-yt .ytstime .tri{font-size:9px;line-height:1}
+  #panel-yt .ytsloop{border:1px solid var(--line);border-radius:10px;background:var(--card2);color:var(--ink);min-height:44px;padding:0 12px;
+    font-family:inherit;font-size:12.5px;font-weight:800;cursor:pointer;display:inline-flex;align-items:center;gap:4px}
+  #panel-yt .ytsloop:active{transform:scale(.97)}
+  #panel-yt .ytsloop[aria-pressed="true"]{background:var(--accentbg);border-color:var(--accentline);color:var(--accent)}
+  #panel-yt .ytsyt{font-size:12.5px;font-weight:700;color:var(--muted);text-decoration:none;min-height:44px;display:inline-flex;align-items:center;padding:0 4px}
+  #panel-yt .ytempty{margin:4px 0 0;padding:20px 12px;text-align:center;font-size:13px;color:var(--muted);background:var(--card2);border:1px dashed var(--line);border-radius:12px}
+  @media (prefers-color-scheme:dark){ #panel-yt .ytstage,#panel-yt .ytep,#panel-yt .ytsrow,#panel-yt .ytintro,#panel-yt .ytgb{box-shadow:none} }
+  @media (min-width:760px){
+    #panel-yt .ytsen{font-size:20px}
+    #panel-yt .ytsko{font-size:17px}
+    #panel-yt .ytnote1{font-size:15px}
+  }
 </style>
 </head>
 <body>
@@ -866,6 +997,517 @@
 
 <script src="data.js"></script>
 <script src="audio/timeline.js?v=602cf42b"></script>
+<script src="yt/episodes.js"></script>
+<script>
+/* ============================================================
+   🎬 유튜브 듣기 — 마블·코미디 영어 통합 플레이어 (연습·감상용, 미션 미연동)
+   yt/episodes.js 의 window.CE_GENRES · window.CE_EPISODES 를 사용한다.
+   지식인사이드의 mount() 가 화면을 다시 그릴 때마다 TK_YT.mount() 로 다시 붙는다.
+   저장 키: tk.yt.genre · tk.yt.mode · tk.yt.speed · tk.yt.ep (기존 tk.* 키와 섞이지 않음)
+   ============================================================ */
+window.TK_YT = (function(){
+  'use strict';
+  var GENRES = window.CE_GENRES || [{ id: 'marvel', icon: '🦸', name: '마블', sub: '어벤져스 인터뷰', pill: '어벤져스 배우들 편' }];
+  var EPS = (window.CE_EPISODES || []).slice().sort(function(a, b){ return (b.views || 0) - (a.views || 0); });
+
+  function lsGet(k){ try { return localStorage.getItem(k); } catch(e){ return null; } }
+  function lsSet(k, v){ try { localStorage.setItem(k, v); } catch(e){} }
+  function esc(s){
+    return String(s == null ? '' : s)
+      .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+  }
+  function fmt(t){
+    if (!isFinite(t) || t < 0) t = 0;
+    var m = Math.floor(t / 60), s = Math.floor(t % 60);
+    return m + ':' + (s < 10 ? '0' : '') + s;
+  }
+  function fmtDur(sec){
+    sec = Math.round(Number(sec) || 0);
+    var m = Math.floor(sec / 60), s = sec % 60;
+    return m + ':' + (s < 10 ? '0' : '') + s;
+  }
+  function fmtViews(v){
+    v = Number(v) || 0;
+    if (v >= 100000000) return (v / 100000000).toFixed(1).replace(/\.0$/, '') + '억';
+    if (v >= 10000) return Math.round(v / 10000).toLocaleString('ko-KR') + '만';
+    return v.toLocaleString('ko-KR');
+  }
+  function genreOf(ep){ return (ep && ep.genre) || GENRES[0].id; }
+  function genreById(g){
+    for (var i = 0; i < GENRES.length; i++) if (GENRES[i].id === g) return GENRES[i];
+    return GENRES[0];
+  }
+  function epsOf(g){ return EPS.filter(function(e){ return genreOf(e) === g; }); }
+  function ytAt(ep, st){
+    return 'https://youtu.be/' + encodeURIComponent(ep.id) + '?t=' + Math.max(0, Math.floor((ep.ytOffset || 0) + st.s));
+  }
+  /* 문장 안의 {표현}은 *로 표시하고, 노트에만 있고 표시되지 않은 표현도 문장에서 찾아 *를 붙인다. */
+  function enHtml(st){
+    var en = String(st.en || '');
+    var starred = [];
+    var marked = en.replace(/\{([^{}]+)\}/g, function(_, w){
+      starred.push(w.toLowerCase());
+      return '\u0001' + w + '\u0002';
+    });
+    (st.notes || []).forEach(function(n){
+      var w = String((n && n[0]) || '').trim();
+      if (!w) return;
+      if (starred.indexOf(w.toLowerCase()) >= 0) return;
+      if (starred.indexOf((w + 's').toLowerCase()) >= 0) return;
+      if (/[~\[\]()*+?.\\^$|]/.test(w)) return;
+      var core = w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+      var m = null, mw = w;
+      var tries = [w, w + 's'];
+      for (var k = 0; k < tries.length && !m; k++) {
+        var re = new RegExp('(^|[^A-Za-z])(' + core + (k ? 's' : '') + ')(?![A-Za-z])', 'i');
+        m = re.exec(marked);
+        if (m) mw = m[2];
+      }
+      if (m) {
+        var at = m.index + m[1].length;
+        var inside = marked.lastIndexOf('\u0001', at) > marked.lastIndexOf('\u0002', at);
+        if (!inside) {
+          marked = marked.slice(0, at) + '\u0001' + mw + '\u0002' + marked.slice(at + mw.length);
+          starred.push(w.toLowerCase());
+        }
+      }
+    });
+    return esc(marked)
+      .replace(/\u0001/g, '<span class="ytw">')
+      .replace(/\u0002/g, '<sup class="ytstar">*</sup></span>');
+  }
+
+  /* ---------------- state ---------------- */
+  var curGenre = lsGet('tk.yt.genre') || GENRES[0].id;
+  if (!GENRES.some(function(g){ return g.id === curGenre; })) curGenre = GENRES[0].id;
+  var subMode = lsGet('tk.yt.mode') || 'both';
+  if (subMode !== 'listen' && subMode !== 'en' && subMode !== 'both') subMode = 'both';
+  var speed = parseFloat(lsGet('tk.yt.speed') || '1');
+  if (!(speed === 0.8 || speed === 1 || speed === 1.2)) speed = 1;
+  var view = 'list';        /* 'list' | 'detail' */
+  var curId = null;
+  var curIdx = 0, target = null, loopOn = false, rowLoop = null;
+  var dragging = false, pendingSeek = null;
+  var panel = null, body = null, video = null, rafId = 0, lastUi = '';
+
+  function curEp(){
+    for (var i = 0; i < EPS.length; i++) if (EPS[i].id === curId) return EPS[i];
+    return null;
+  }
+
+  /* ---------------- markup ---------------- */
+  function listHtml(){
+    var list = epsOf(curGenre);
+    var h = '<div class="ytgenre" role="group" aria-label="장르 선택">';
+    GENRES.forEach(function(x){
+      var n = epsOf(x.id).length;
+      h += '<button type="button" class="ytgb' + (x.id === curGenre ? ' on' : '') + '" data-ytgenre="' + esc(x.id) + '" aria-pressed="' + (x.id === curGenre ? 'true' : 'false') + '">' +
+        '<span class="ygi" aria-hidden="true">' + esc(x.icon) + '</span>' +
+        '<span class="ygtx"><span class="ygn">' + esc(x.name) + '</span><span class="ygs">' + esc(x.sub) + ' · ' + n + '편</span></span></button>';
+    });
+    h += '</div>';
+    if (!list.length) return h + '<p class="ytempty">아직 준비 중인 장르예요.</p>';
+    h += '<div class="ytlist">';
+    list.forEach(function(ep){
+      h += '<button type="button" class="ytep" data-ytep="' + esc(ep.id) + '">' +
+        '<span class="ytthumb"><img src="' + esc(ep.thumb) + '" alt="" loading="lazy"><span class="ytdur">' + esc(fmtDur(ep.duration)) + '</span></span>' +
+        '<span class="yteptx"><span class="ytepko">' + esc(ep.koTitle) + '</span>' +
+          '<span class="ytepm"><b>' + esc(ep.show) + '</b> · 조회 ' + esc(fmtViews(ep.views)) + '</span></span>' +
+        '<span class="ytgo" aria-hidden="true">›</span></button>';
+    });
+    h += '</div>';
+    return h;
+  }
+
+  function scriptHtml(ep){
+    return (ep.sentences || []).map(function(st, i){
+      var notes = '';
+      if (st.notes && st.notes.length) {
+        notes = '<div class="ytnotes">' + st.notes.map(function(n){
+          return '<p class="ytnote1"><span class="st">*</span><b>' + esc(n[0]) + '</b> — ' + esc(n[1]) + '</p>';
+        }).join('') + '</div>';
+      }
+      return '<div class="ytsrow' + (i === curIdx ? ' on' : '') + '" data-yts="' + i + '">' +
+        '<p class="ytsen">' + enHtml(st) + '</p>' +
+        '<p class="ytsko">' + esc(st.ko) + '</p>' + notes +
+        '<div class="ytsmeta">' +
+          '<span class="ytstime"><span class="tri" aria-hidden="true">▶</span>' + fmt(st.s) + '</span>' +
+          '<button type="button" class="ytsloop" data-ytlooprow="' + i + '" aria-pressed="false" aria-label="이 문장 반복">↻ 이 문장 반복</button>' +
+          '<a class="ytsyt" href="' + esc(ytAt(ep, st)) + '" target="_blank" rel="noopener">유튜브 ' + fmt(st.s) + '부터 ↗</a>' +
+        '</div></div>';
+    }).join('');
+  }
+
+  function detailHtml(){
+    var ep = curEp();
+    if (!ep) return '<p class="ytempty">에피소드를 찾지 못했어요. 목록으로 돌아가 다시 골라 주세요.</p>';
+    var g = genreById(genreOf(ep));
+    var h = '<div class="ytbar"><button type="button" class="ytback" data-ytback="1">← 목록</button>' +
+      '<span class="ytbartx">' + esc(g.name) + ' · ' + esc(ep.show) + '</span></div>';
+    h += '<div class="ytstage">' +
+      '<div class="ytvb"><video id="ytv" playsinline webkit-playsinline preload="metadata" poster="' + esc(ep.thumb) + '"></video>' +
+        '<div class="ytcap" id="ytcapBox" aria-live="polite"></div></div>' +
+      '<div class="ytseekrow"><input id="ytseek" class="ytseek" type="range" min="0" max="' + (Number(ep.duration) || 1) + '" step="0.05" value="0" aria-label="재생 위치">' +
+        '<span class="yttime" id="yttime">0:00 / ' + esc(fmtDur(ep.duration)) + '</span></div>' +
+      '<div class="ytcontrols">' +
+        '<button type="button" class="ytplay" id="ytplay">▶ 재생</button>' +
+        '<button type="button" class="ytib" id="ytcur">↺ 현재 문장</button>' +
+        '<button type="button" class="ytib" id="ytloop" aria-pressed="false">🔁 반복</button>' +
+      '</div>' +
+      '<div class="ytsettings">' +
+        '<span class="ytseglab">자막</span>' +
+        '<div class="seg" id="ytmodeSeg" role="group" aria-label="자막 모드">' +
+          '<button type="button" data-ytmode="listen" class="' + (subMode === 'listen' ? 'on' : '') + '">듣기</button>' +
+          '<button type="button" data-ytmode="en" class="' + (subMode === 'en' ? 'on' : '') + '">영어</button>' +
+          '<button type="button" data-ytmode="both" class="' + (subMode === 'both' ? 'on' : '') + '">영+한</button></div>' +
+        '<div class="seg" id="ytspeedSeg" role="group" aria-label="재생 속도">' +
+          [0.8, 1, 1.2].map(function(sp){
+            return '<button type="button" data-ytspeed="' + sp + '" class="' + (speed === sp ? 'on' : '') + '">' + sp.toFixed(1) + 'x</button>';
+          }).join('') + '</div>' +
+        '<a class="ytyt" href="' + esc(ep.youtube) + '" target="_blank" rel="noopener">유튜브 원본 ↗</a>' +
+      '</div>' +
+      '<div class="ytinfo"><img src="' + esc(ep.thumb) + '" alt="">' +
+        '<div class="ytinfotx"><span class="ytpill">' + esc(ep.topic || g.pill || '') + '</span>' +
+          '<h2>' + esc(ep.koTitle) + '</h2>' +
+          '<span class="ytquiet">' + esc(ep.show) + ' · ' + esc(String(ep.date || '').replace(/-/g, '.')) + ' · 조회 ' + esc((Number(ep.views) || 0).toLocaleString('ko-KR')) + '</span></div></div>' +
+    '</div>' +
+    (ep.about ? '<p class="ytabout">' + esc(ep.about) + '</p>' : '') +
+    '<div class="ytscript" id="ytscript">' + scriptHtml(ep) + '</div>';
+    return h;
+  }
+
+  /* ---------------- render ---------------- */
+  function render(){
+    if (!body) return;
+    if (view === 'detail' && !curEp()) view = 'list';
+    body.innerHTML = view === 'detail' ? detailHtml() : listHtml();
+    if (view === 'detail') bindVideo();
+  }
+
+  function scrollToPanel(){
+    try {
+      var y = panel.getBoundingClientRect().top + (window.pageYOffset || 0) - 104;
+      window.scrollTo(0, Math.max(0, y));
+    } catch(e){}
+  }
+
+  /* ---------------- video + playback ---------------- */
+  function bindVideo(){
+    var ep = curEp();
+    video = document.getElementById('ytv');
+    if (!video || !ep) return;
+    try { video.preservesPitch = true; video.webkitPreservesPitch = true; } catch(e){}
+    curIdx = 0; target = null; loopOn = false; rowLoop = null; pendingSeek = null; dragging = false;
+    video.src = ep.video;
+    try { video.load(); } catch(e){}
+    video.playbackRate = speed;
+    video.addEventListener('play', syncButtons);
+    video.addEventListener('pause', syncButtons);
+    video.addEventListener('ended', function(){ target = null; syncButtons(); });
+    video.addEventListener('loadedmetadata', function(){
+      var sk = document.getElementById('ytseek');
+      if (sk && isFinite(video.duration) && video.duration > 0) sk.max = video.duration;
+      if (pendingSeek !== null) {
+        var t = pendingSeek; pendingSeek = null;
+        try { video.currentTime = t; } catch(e){}
+      }
+    });
+    video.addEventListener('error', function(){
+      var box = document.getElementById('ytcapBox');
+      if (box) box.innerHTML = '<div class="ytcaptop"><span>재생 오류</span></div><div class="ytlisten">이 기기에서 재생하지 못했어요. 위의 <b>유튜브 원본</b> 링크로 볼 수 있어요.</div>';
+    });
+    syncButtons(); renderCap(); setActiveRow(curIdx); syncRowLoop();
+    var tm = document.getElementById('yttime');
+    if (tm) tm.textContent = '0:00 / ' + fmtDur(ep.duration);
+    if (!rafId) rafId = requestAnimationFrame(tick);
+  }
+
+  function renderCap(){
+    var box = document.getElementById('ytcapBox');
+    var ep = curEp();
+    if (!box || !ep) return;
+    var S = ep.sentences || [];
+    var i = Math.max(0, Math.min(S.length - 1, curIdx));
+    var key = ep.id + '|' + i + '|' + subMode;
+    if (box.dataset.key === key) return;
+    box.dataset.key = key;
+    if (subMode === 'listen') {
+      box.innerHTML = '<div class="ytcaptop"><span>문장 ' + (i + 1) + ' / ' + S.length + '</span><span>듣기 모드</span></div>' +
+        '<div class="ytlisten"><span class="ytdot" aria-hidden="true"></span>자막 숨김 — 먼저 귀로만 들어 보세요</div>' +
+        '<div class="ytlisten2">자막을 보려면 아래 <b>영어</b> 또는 <b>영+한</b>을 누르세요.</div>';
+      return;
+    }
+    var st = S[i] || { en: '', ko: '' };
+    var html = '<div class="ytcaptop"><span>문장 ' + (i + 1) + ' / ' + S.length + '</span><span>' + (subMode === 'en' ? 'English' : 'English + 한국어') + '</span></div>' +
+      '<div class="ytcapen">' + enHtml(st) + '</div>';
+    if (subMode === 'both') html += '<div class="ytcapko">' + esc(st.ko) + '</div>';
+    box.innerHTML = html;
+  }
+
+  function syncModeSeg(){
+    [].slice.call(document.querySelectorAll('#ytmodeSeg button')).forEach(function(b){
+      b.classList.toggle('on', b.getAttribute('data-ytmode') === subMode);
+    });
+  }
+  function syncSpeedSeg(){
+    [].slice.call(document.querySelectorAll('#ytspeedSeg button')).forEach(function(b){
+      b.classList.toggle('on', parseFloat(b.getAttribute('data-ytspeed')) === speed);
+    });
+  }
+  function syncButtons(){
+    var bp = document.getElementById('ytplay');
+    if (bp && video) bp.textContent = video.paused ? '▶ 재생' : '❚❚ 일시정지';
+    var bl = document.getElementById('ytloop');
+    if (bl) {
+      bl.setAttribute('aria-pressed', loopOn ? 'true' : 'false');
+      bl.classList.toggle('on', loopOn);
+    }
+    syncSpeedSeg();
+  }
+  function setActiveRow(i){
+    var rows = document.querySelectorAll('#ytscript .ytsrow');
+    for (var k = 0; k < rows.length; k++) rows[k].classList.toggle('on', k === i);
+  }
+  function syncRowLoop(){
+    var rows = document.querySelectorAll('#ytscript .ytsrow');
+    for (var k = 0; k < rows.length; k++) {
+      var b = rows[k].querySelector('.ytsloop');
+      if (b) b.setAttribute('aria-pressed', rowLoop === k ? 'true' : 'false');
+    }
+  }
+  function findIdx(t){
+    var ep = curEp();
+    if (!ep) return 0;
+    var S = ep.sentences || [];
+    for (var i = S.length - 1; i >= 0; i--) if (t + 0.05 >= S[i].s) return i;
+    return 0;
+  }
+  function play(){
+    if (!video) return;
+    var p = video.play();
+    if (p && p.catch) p.catch(function(){});
+  }
+  function jumpTo(t){
+    if (!video) return;
+    if (video.readyState >= 1) {
+      pendingSeek = null;
+      try { video.currentTime = t; } catch(e){}
+    } else {
+      pendingSeek = t;
+    }
+  }
+  function playSentence(i){
+    var ep = curEp();
+    if (!ep || !video) return;
+    var S = ep.sentences || [];
+    i = Math.max(0, Math.min(S.length - 1, i));
+    if (rowLoop !== null) rowLoop = i;
+    target = i; curIdx = i;
+    jumpTo(S[i].s);
+    play();
+    renderCap(); setActiveRow(i); syncRowLoop(); syncButtons();
+  }
+  function replayCurrent(){ playSentence(curIdx); syncButtons(); }
+  function toggleLoop(){
+    if (!video) return;
+    loopOn = !loopOn;
+    var ep = curEp();
+    if (loopOn && ep) {
+      target = curIdx;
+      jumpTo(ep.sentences[curIdx].s);
+      play();
+    } else if (rowLoop === null) {
+      target = null;
+    }
+    syncButtons();
+  }
+  function toggleRowLoop(i){
+    var ep = curEp();
+    if (!ep || !video) return;
+    if (rowLoop === i) {
+      rowLoop = null; target = null;
+    } else {
+      rowLoop = i; loopOn = false; target = i; curIdx = i;
+      jumpTo(ep.sentences[i].s);
+      play();
+    }
+    renderCap(); setActiveRow(curIdx); syncRowLoop(); syncButtons();
+  }
+
+  function tick(){
+    if (!video || !document.body.contains(video)) { rafId = 0; video = null; return; }
+    var ep = curEp();
+    if (ep && pendingSeek !== null && video.readyState < 1) {
+      rafId = requestAnimationFrame(tick);
+      return;
+    }
+    if (ep) {
+      var S = ep.sentences || [];
+      var t = video.currentTime || 0;
+      var dur = isFinite(video.duration) && video.duration > 0 ? video.duration : (Number(ep.duration) || 0);
+      var i = findIdx(t);
+      if (i !== curIdx && rowLoop === null) {
+        curIdx = i;
+        if (loopOn) target = curIdx;
+        renderCap(); setActiveRow(i);
+      }
+      if (rowLoop !== null) {
+        var se = S[rowLoop];
+        if (se && t >= se.e - 0.05) video.currentTime = se.s;
+      } else if (loopOn) {
+        var ti = target != null ? target : curIdx;
+        var sl = S[ti];
+        if (sl && t >= sl.e - 0.05) video.currentTime = sl.s;
+      } else if (target !== null && !video.paused) {
+        var st = S[target];
+        if (st && t >= st.e - 0.04) {
+          video.pause();
+          target = null;
+          curIdx = findIdx(video.currentTime);
+          syncButtons();
+        }
+      }
+      if (!dragging) {
+        var sk = document.getElementById('ytseek');
+        if (sk) {
+          if (sk.max !== String(dur) && isFinite(dur) && dur > 0) sk.max = dur;
+          sk.value = t;
+        }
+      }
+      var ts = fmt(t) + ' / ' + fmtDur(dur);
+      if (ts !== lastUi) {
+        lastUi = ts;
+        var tm = document.getElementById('yttime');
+        if (tm) tm.textContent = ts;
+      }
+    }
+    rafId = requestAnimationFrame(tick);
+  }
+
+  /* ---------------- events (panel-level delegation) ---------------- */
+  function onClick(e){
+    var t = e.target;
+    if (!t || !t.closest) return;
+    var gb = t.closest('[data-ytgenre]');
+    if (gb) {
+      var g = gb.getAttribute('data-ytgenre');
+      if (g !== curGenre) {
+        curGenre = g;
+        lsSet('tk.yt.genre', g);
+        render();
+      }
+      return;
+    }
+    var epb = t.closest('[data-ytep]');
+    if (epb) {
+      curId = epb.getAttribute('data-ytep');
+      lsSet('tk.yt.ep', curId);
+      view = 'detail';
+      render();
+      scrollToPanel();
+      return;
+    }
+    var bk = t.closest('[data-ytback]');
+    if (bk) {
+      if (video) { try { video.pause(); } catch(err){} }
+      view = 'list';
+      render();
+      scrollToPanel();
+      return;
+    }
+    if (t.closest('#ytplay')) {
+      if (!video) return;
+      if (video.paused) {
+        if (video.ended || (isFinite(video.duration) && video.currentTime >= video.duration - 0.1)) {
+          video.currentTime = 0; curIdx = 0; target = null; rowLoop = null;
+        }
+        if (loopOn) target = curIdx;
+        play();
+      } else {
+        video.pause();
+      }
+      syncButtons();
+      setTimeout(syncButtons, 60);
+      return;
+    }
+    if (t.closest('#ytcur')) { replayCurrent(); return; }
+    if (t.closest('#ytloop')) { toggleLoop(); return; }
+    var mb = t.closest('[data-ytmode]');
+    if (mb) {
+      var m = mb.getAttribute('data-ytmode');
+      if (m === 'listen' || m === 'en' || m === 'both') {
+        subMode = m; lsSet('tk.yt.mode', m);
+        syncModeSeg();
+        var box = document.getElementById('ytcapBox');
+        if (box) box.dataset.key = '';
+        renderCap();
+      }
+      return;
+    }
+    var sb = t.closest('[data-ytspeed]');
+    if (sb) {
+      speed = parseFloat(sb.getAttribute('data-ytspeed'));
+      if (speed === 0.8 || speed === 1 || speed === 1.2) {
+        lsSet('tk.yt.speed', String(speed));
+        if (video) video.playbackRate = speed;
+        syncSpeedSeg();
+      }
+      return;
+    }
+    var row = t.closest('.ytsrow');
+    if (row) {
+      if (t.closest('.ytsyt')) return;            /* 유튜브 원본 링크 */
+      var idx = parseInt(row.getAttribute('data-yts'), 10);
+      if (!isFinite(idx)) return;
+      if (t.closest('.ytsloop')) { toggleRowLoop(idx); return; }
+      playSentence(idx);
+    }
+  }
+
+  function onInput(e){
+    if (!e.target || e.target.id !== 'ytseek') return;
+    dragging = true;
+    var ep = curEp();
+    if (!ep || !video) return;
+    var v = parseFloat(e.target.value) || 0;
+    jumpTo(v);
+    var i = findIdx(v);
+    curIdx = i;
+    if (rowLoop !== null) { rowLoop = null; syncRowLoop(); }
+    target = loopOn ? curIdx : null;
+    var box = document.getElementById('ytcapBox');
+    if (box) box.dataset.key = '';
+    renderCap(); setActiveRow(i);
+    var tm = document.getElementById('yttime');
+    if (tm) tm.textContent = fmt(v) + ' / ' + fmtDur(ep.duration);
+  }
+  function onChange(e){
+    if (!e.target || e.target.id !== 'ytseek') return;
+    dragging = false;
+  }
+
+  /* ---------------- public ---------------- */
+  function mount(){
+    /* 화면이 다시 그려졌을 때: 이전 영상 객체가 사라졌으니 정리하고 새 패널에 다시 붙인다 */
+    if (video) { try { video.pause(); } catch(e){} }
+    video = null; rafId = 0; lastUi = '';
+    panel = document.getElementById('panel-yt');
+    body = document.getElementById('ytbody');
+    if (!panel || !body) return;
+    panel.addEventListener('click', onClick);
+    panel.addEventListener('input', onInput);
+    panel.addEventListener('change', onChange);
+    render();
+  }
+  function hide(){
+    /* 다른 탭으로 갈 때 소리만 멈춘다 (화면·선택 상태는 그대로) */
+    if (video) { try { video.pause(); } catch(e){} }
+  }
+
+  return { mount: mount, hide: hide, _eps: EPS, _genres: GENRES };
+})();
+</script>
 <script>
 (function(){
   'use strict';
@@ -1377,28 +2019,48 @@
     '</section>';
   }).join('');
 
-  var vocabHtml = D.vocab.map(function(v){
-    var ex = v.examples.map(function(e){
-      return '<li><div class="exrow"><span class="exen">' + esc(e.en) + '</span>' +
-        '<button class="wspk" type="button" data-speaktext="' + esc(e.en) + '" aria-label="활용 예문 듣기">🔊</button></div>' +
-        '<span class="exko">' + esc(e.ko) + '</span></li>';
-    }).join('');
-    return '<article class="vcard" data-v="' + esc(v.id) + '">' +
-      '<div class="vtop">' +
-        '<div class="wrow"><span class="word">' + esc(v.word) + '</span>' +
-          '<button class="wspk" type="button" data-word="' + esc(v.id) + '" aria-label="단어 발음 듣기">🔊</button>' +
-          '<span class="ipa">' + esc(v.ipa) + '</span>' + (v.easy ? '<span class="vlevel">기초</span>' : '') +
-          '<button class="vstate" data-check="' + esc(v.id) + '" aria-pressed="false" aria-label="암기 상태 바꾸기">' +
-            '<span class="vico">⭕</span><span class="vtxt">아직 안 외움</span></button></div>' +
-        '<div class="pos"><i>' + esc(v.pos) + '</i> · ' + esc(v.ko) + '</div>' +
-      '</div>' +
-      '<p class="vsrc"><span class="vsrchd"><span class="vsrcen">' + esc(v.src) + '</span>' +
-        '<button class="wspk" type="button" data-speaktext="' + esc(v.src) + '" aria-label="예문 듣기">🔊</button></span>' +
-        '<span class="vsrcKo">' + esc(v.srcKo) + '</span></p>' +
-      '<div class="vex"><h3>활용</h3><ul>' + ex + '</ul></div>' +
-      '<p class="tip"><span class="tiplab">TIP</span>' + esc(v.tip) + '</p>' +
-    '</article>';
-  }).join('');
+  /* 단어: 본문 핵심 8(기존) + 본문 별표(*) 단어 전부 + 주제 연관 단어 → 소제목으로 구분해 보여 준다 */
+  var vocabHtml = (function(){
+    var VB = { core: ['📌', '본문 핵심 단어', '오늘 본문의 핵심 어휘'],
+               star: ['⭐', '본문 별표 단어', '본문에 *로 표시된 단어 전부'],
+               topic: ['🔗', '주제 연관 단어', '주제와 이어지는 연관 어휘'] };
+    var out = [], lastGroup = null;
+    D.vocab.forEach(function(v){
+      var g = (v.group === 'star' || v.group === 'topic') ? v.group : 'core';
+      if (g !== lastGroup) {
+        var gn = 0;
+        D.vocab.forEach(function(x){ if (((x.group === 'star' || x.group === 'topic') ? x.group : 'core') === g) gn++; });
+        out.push('<div class="vgrouphead" data-vgroup="' + g + '">' +
+          '<span class="vghic" aria-hidden="true">' + VB[g][0] + '</span>' +
+          '<span class="vghtx">' + VB[g][1] + ' <b>' + gn + '</b>' +
+          '<small>' + VB[g][2] + '</small></span></div>');
+        lastGroup = g;
+      }
+      var ex = v.examples.map(function(e){
+        return '<li><div class="exrow"><span class="exen">' + esc(e.en) + '</span>' +
+          '<button class="wspk" type="button" data-speaktext="' + esc(e.en) + '" aria-label="활용 예문 듣기">🔊</button></div>' +
+          '<span class="exko">' + esc(e.ko) + '</span></li>';
+      }).join('');
+      out.push('<article class="vcard" data-v="' + esc(v.id) + '" data-vgroup="' + g + '">' +
+        '<div class="vtop">' +
+          '<div class="wrow"><span class="word">' + esc(v.word) + '</span>' +
+            '<button class="wspk" type="button" data-word="' + esc(v.id) + '" aria-label="단어 발음 듣기">🔊</button>' +
+            '<span class="ipa">' + esc(v.ipa) + '</span>' + (v.easy ? '<span class="vlevel">기초</span>' : '') +
+            (g !== 'core' ? '<span class="vtag ' + g + '">' + (g === 'topic' ? '주제 연관' : '본문 별표') + '</span>' : '') +
+            (v.star ? '<span class="vtag star">본문 별표: ' + esc(v.star) + '</span>' : '') +
+            '<button class="vstate" data-check="' + esc(v.id) + '" aria-pressed="false" aria-label="암기 상태 바꾸기">' +
+              '<span class="vico">⭕</span><span class="vtxt">아직 안 외움</span></button></div>' +
+          '<div class="pos"><i>' + esc(v.pos) + '</i> · ' + esc(v.ko) + '</div>' +
+        '</div>' +
+        '<p class="vsrc"><span class="vsrchd"><span class="vsrcen">' + esc(v.src) + '</span>' +
+          '<button class="wspk" type="button" data-speaktext="' + esc(v.src) + '" aria-label="예문 듣기">🔊</button></span>' +
+          '<span class="vsrcKo">' + esc(v.srcKo) + '</span></p>' +
+        '<div class="vex"><h3>활용</h3><ul>' + ex + '</ul></div>' +
+        '<p class="tip"><span class="tiplab">TIP</span>' + esc(v.tip) + '</p>' +
+      '</article>');
+    });
+    return out.join('');
+  })();
 
   /* ---------------- quiz: 챕터(파트)별 구성 ----------------
      PART 1·2·3 = 본문 1·2·3챕터. 각 파트 안에 OX·객관식·듣기가 빠지지 않고 들어 있다. */
@@ -1754,6 +2416,7 @@
       '<button class="tab" data-tab="quiz" role="tab"><span class="ei">✍️</span>문제 풀이</button>' +
       '<button class="tab" data-tab="listen" role="tab"><span class="ei">🎧</span>듣기 평가</button>' +
       '<button class="tab" data-tab="mission" role="tab"><span class="ei">🏆</span>미션</button>' +
+      '<button class="tab tab-yt" data-tab="yt" role="tab"><span class="ei">🎬</span>유튜브 듣기</button>' +
       (QA ? '<button class="tab tab-qa" data-tab="qa" role="tab"><span class="ei">🗣</span>오늘의 단문 Q&A 10문항 · 전화영어 연습</button>' : '') +
     '</nav>' +
     '<section class="panel on" id="panel-read">' +
@@ -1763,7 +2426,7 @@
       '<div class="pfoot"><small>문장을 누르면 그 문장만 들려줍니다.<br>Part 1·2·3은 파트마다 여성·남성 목소리가 번갈아 나오고, 날마다 그 순서가 바뀝니다.</small></div>' +
     '</section>' +
     '<section class="panel" id="panel-vocab">' +
-      '<div class="playbar" style="margin-bottom:10px"><span class="voicenote">핵심 어휘 ' + D.vocab.length + '개 · 외운 단어는 ✅로 표시하고, ‘안 외운 것만’으로 모아 볼 수 있어요.</span></div>' +
+      '<div class="playbar" style="margin-bottom:10px"><span class="voicenote">오늘 단어 ' + D.vocab.length + '개 · 본문 핵심 + 본문 별표(*) 단어 + 주제 연관 · 외운 단어는 ✅로 표시하고, ‘안 외운 것만’으로 모아 볼 수 있어요.</span></div>' +
       '<div class="vfilters" id="vfilters">' +
         '<button class="vfilter on" data-filter="all">전체 <b id="vc-all">' + D.vocab.length + '</b></button>' +
         '<button class="vfilter" data-filter="todo">안 외운 것만 <b id="vc-todo">' + D.vocab.length + '</b></button>' +
@@ -1788,6 +2451,12 @@
       calendarHtml +
       recordHtml +
       '<div class="pfoot"><small>미션 기록은 이 기기와 서버에 함께 남습니다. 화면 아래 <b>💾 저장하기</b>를 누르면 그 순간 서버에도 바로 올라가서, 앱을 지우거나 다른 기기에서 열어도 기록이 살아납니다.<br>하루에 한 번, 듣기·단어·문제를 모두 끝내면 1,000원이 쌓여요.</small></div>' +
+    '</section>' +
+    '<section class="panel" id="panel-yt">' +
+      '<div class="ytintro"><b>🎬 유튜브 듣기</b>' +
+        '<p>마블 배우 인터뷰와 지미 카 코미디 클립으로 귀를 트는 공간이에요. 재생 중인 문장이 화면에 뜨고, 문장을 누르면 그 문장부터 다시 들려줘요.</p>' +
+        '<span class="ytnote">연습·감상용 · 미션·적립금·달력 도장에는 반영되지 않아요</span></div>' +
+      '<div id="ytbody"></div>' +
     '</section>' +
     (QA ? '<section class="panel" id="panel-qa">' + qaPanelHtml(QA) + '</section>' : '');
 
@@ -2077,6 +2746,7 @@
   tabs.forEach(function(t){
     t.addEventListener('click', function(){
       lnStop();
+      if (window.TK_YT && t.getAttribute('data-tab') !== 'yt') window.TK_YT.hide();
       tabs.forEach(function(x){ x.classList.remove('on'); });
       t.classList.add('on');
       [].slice.call(document.querySelectorAll('.panel')).forEach(function(p){ p.classList.remove('on'); });
@@ -2662,6 +3332,16 @@
         if (txt) txt.textContent = on ? '외웠어요' : '아직 안 외움';
       }
       card.hidden = (vocabFilter === 'todo' && on) || (vocabFilter === 'done' && !on);
+    });
+    /* 구역 소제목(본문 핵심 / 본문 별표 / 주제 연관)은 보이는 카드가 하나도 없을 때만 숨긴다 */
+    [].slice.call(document.querySelectorAll('.vgrouphead')).forEach(function(h){
+      var g = h.getAttribute('data-vgroup'), any = false;
+      D.vocab.forEach(function(v){
+        if (((v.group === 'star' || v.group === 'topic') ? v.group : 'core') !== g) return;
+        var card = document.querySelector('.vcard[data-v="' + v.id + '"]');
+        if (card && !card.hidden) any = true;
+      });
+      h.hidden = !any;
     });
 
     var cheer = document.getElementById('vcheer');
@@ -3731,6 +4411,7 @@
     }
   }
   stopCurrent = stopAll;
+  try { if (window.TK_YT) window.TK_YT.mount(); } catch(e){}
   }
 
   /* ============================================================
