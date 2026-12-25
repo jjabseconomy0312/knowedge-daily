@@ -142,7 +142,11 @@
   body.mode-ko .group{margin-bottom:20px}
   body.mode-ko .spk{opacity:.45}
 
-  /* ---------- 챕터별 단어 검색 ---------- */
+  /* ---------- 원문 PART 1·2·3 전환 (한 번에 한 파트만 보기) ---------- */
+  #panel-read .rgroup{display:none}
+  #panel-read .rgroup.on{display:block}
+
+  /* ---------- 🔍 단어 검색 ---------- */
   .wstog{flex:0 0 auto;align-self:flex-start;display:inline-flex;align-items:center;gap:3px;margin-left:auto;
     font-family:inherit;font-size:10.5px;font-weight:800;letter-spacing:-.03em;color:var(--accent);
     background:var(--accentbg);border:1px solid var(--accentline);border-radius:999px;padding:4px 8px;cursor:pointer;white-space:nowrap}
@@ -605,8 +609,9 @@
     font-size:10.5px;font-weight:800;letter-spacing:-.04em;padding:2px 1px;border-radius:10px;cursor:pointer;
     white-space:nowrap;overflow:hidden;transition:background .15s,color .15s,border-color .15s}
   .dbtn:active{transform:scale(.98)}
-  .dbtn .dl{font-size:10px;font-weight:800;line-height:1.25;max-width:100%;overflow:hidden;text-overflow:ellipsis}
+  .dbtn .dl{font-size:10.5px;font-weight:800;line-height:1.2;letter-spacing:-.03em;max-width:100%;overflow:hidden;text-overflow:ellipsis}
   .dbtn .dd{font-size:10px;font-weight:700;line-height:1.25;color:var(--muted);font-variant-numeric:tabular-nums}
+  @media (max-width:370px){ .daybar{gap:3px} .dbtn{padding:2px 0} .dbtn .dl{font-size:9.5px;letter-spacing:-.05em} }
   .dbtn .dck{position:absolute;top:0;right:1px;font-size:8px;line-height:1}
   @media (min-width:600px){
     .dbtn{flex-direction:row;gap:5px;height:38px;font-size:11.5px;letter-spacing:-.03em}
@@ -864,16 +869,16 @@
   #panel-yt .ytintro p b{display:inline;font-weight:900;color:var(--ink)}
   #panel-yt .ytnote{display:inline-block;margin-top:9px;font-size:11px;font-weight:800;color:var(--accent);background:var(--accentbg);
     border:1px solid var(--accentline);border-radius:8px;padding:3px 8px;line-height:1.5}
-  #panel-yt .ytgenre{display:flex;gap:7px;margin:0 0 11px}
-  #panel-yt .ytgb{flex:1 1 0;min-width:0;min-height:56px;display:flex;align-items:center;gap:8px;text-align:left;
-    border:1.5px solid var(--line);background:var(--card);color:var(--ink2);border-radius:14px;padding:9px 10px;
+  #panel-yt .ytgenre{display:flex;gap:5px;margin:0 0 11px}
+  #panel-yt .ytgb{flex:1 1 0;min-width:0;min-height:54px;display:flex;align-items:center;gap:5px;text-align:left;
+    border:1.5px solid var(--line);background:var(--card);color:var(--ink2);border-radius:14px;padding:8px 6px;
     font-family:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent;
     transition:transform .12s,background .15s,border-color .15s,color .15s}
   #panel-yt .ytgb:active{transform:scale(.97)}
-  #panel-yt .ytgb .ygi{flex:0 0 auto;font-size:19px;line-height:1}
-  #panel-yt .ytgb .ygtx{min-width:0;display:flex;flex-direction:column;gap:2px}
-  #panel-yt .ytgb .ygn{font-size:13.5px;font-weight:900;letter-spacing:-.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  #panel-yt .ytgb .ygs{font-size:10.5px;font-weight:700;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  #panel-yt .ytgb .ygi{flex:0 0 auto;font-size:16px;line-height:1}
+  #panel-yt .ytgb .ygtx{min-width:0;display:flex;flex-direction:column;gap:1px}
+  #panel-yt .ytgb .ygn{font-size:12.5px;font-weight:900;letter-spacing:-.03em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  #panel-yt .ytgb .ygs{font-size:9.5px;font-weight:700;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;letter-spacing:-.02em}
   #panel-yt .ytgb.on{background:var(--navy);border-color:var(--navy);color:var(--bg)}
   #panel-yt .ytgb.on .ygs{color:inherit;opacity:.75}
   @media (prefers-color-scheme:dark){ #panel-yt .ytgb.on{color:#0e0f12} }
@@ -883,6 +888,7 @@
     font-family:inherit;color:var(--ink);box-shadow:var(--sh);-webkit-tap-highlight-color:transparent;transition:transform .12s,border-color .15s}
   #panel-yt .ytep:active{transform:scale(.985)}
   #panel-yt .ytthumb{position:relative;flex:0 0 112px;width:112px;aspect-ratio:16/9;border-radius:10px;overflow:hidden;background:var(--card2)}
+  #panel-yt .ytthumb.vert{flex:0 0 66px;width:66px;aspect-ratio:9/16}
   #panel-yt .ytthumb img{width:100%;height:100%;object-fit:cover;display:block}
   #panel-yt .ytdur{position:absolute;right:4px;bottom:4px;font-size:10px;font-weight:800;color:#fff;background:rgba(0,0,0,.72);
     border-radius:5px;padding:1px 5px;font-variant-numeric:tabular-nums}
@@ -897,12 +903,23 @@
     background:var(--card);color:var(--ink2);border-radius:11px;padding:0 13px;font-family:inherit;font-size:12.5px;font-weight:800;letter-spacing:-.02em;cursor:pointer}
   #panel-yt .ytback:active{transform:scale(.97)}
   #panel-yt .ytbartx{margin-left:auto;min-width:0;font-size:11.5px;font-weight:800;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  #panel-yt .ytstage{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:11px;box-shadow:var(--sh);margin-bottom:11px}
-  #panel-yt .ytvb{position:relative;border-radius:13px;overflow:hidden;background:#000;width:100%}
-  #panel-yt .ytvb video{display:block;width:100%;aspect-ratio:16/9;max-height:38vh;object-fit:contain;background:#000}
-  #panel-yt .ytcap{position:absolute;left:0;right:0;bottom:0;padding:20px 11px 8px;
-    background:linear-gradient(to top,rgba(0,0,0,.88) 0%,rgba(0,0,0,.74) 62%,rgba(0,0,0,0) 100%);
+  #panel-yt .ytstage{background:var(--card);border-top:1px solid var(--line);border-bottom:1px solid var(--line);margin:0 -14px 11px;padding:0;box-shadow:none}
+  #panel-yt .ytctl{padding:8px 14px 12px}
+  #panel-yt .ytvb{position:relative;overflow:hidden;background:#000;width:100%}
+  #panel-yt .ytvb video{display:block;width:100%;aspect-ratio:16/9;max-height:none;object-fit:contain;background:#000}
+  #panel-yt .ytvb.vert video{aspect-ratio:9/16;max-height:66vh}
+  #panel-yt .ytcap{position:absolute;left:0;right:0;bottom:0;padding:13px 12px 6px;
+    background:linear-gradient(to top,rgba(0,0,0,.86) 0%,rgba(0,0,0,.66) 62%,rgba(0,0,0,0) 100%);
     color:#fff;display:flex;flex-direction:column;gap:2px;pointer-events:none}
+  #panel-yt .ytcap.ytcapbelow{position:static;background:var(--card2);border-bottom:1px solid var(--line);padding:9px 14px 10px;color:var(--ink);pointer-events:auto}
+  #panel-yt .ytcapbelow .ytcaptop{color:var(--muted)}
+  #panel-yt .ytcapbelow .ytcapen{color:var(--ink);text-shadow:none;font-size:16px}
+  #panel-yt .ytcapbelow .ytcapko{color:var(--ink2);text-shadow:none;font-size:13px}
+  #panel-yt .ytcapbelow .ytlisten{color:var(--ink)}
+  #panel-yt .ytcapbelow .ytlisten2{color:var(--muted)}
+  #panel-yt .ytcapbelow .ytdot{background:var(--accent)}
+  #panel-yt .ytcapbelow .ytw{border-bottom-color:var(--accent)}
+  #panel-yt .ytcapbelow sup.ytstar{color:var(--accent)}
   #panel-yt .ytcaptop{font-size:10px;font-weight:700;color:rgba(255,255,255,.8);display:flex;justify-content:space-between;gap:8px}
   #panel-yt .ytcapen{font-size:15px;line-height:1.34;font-weight:700;letter-spacing:-.01em;text-wrap:pretty;text-shadow:0 1px 2px rgba(0,0,0,.55)}
   #panel-yt .ytcapko{font-size:12px;line-height:1.4;color:rgba(255,255,255,.9);text-shadow:0 1px 2px rgba(0,0,0,.55)}
@@ -1110,10 +1127,11 @@ window.TK_YT = (function(){
     if (!list.length) return h + '<p class="ytempty">아직 준비 중인 장르예요.</p>';
     h += '<div class="ytlist">';
     list.forEach(function(ep){
+      var vert = (ep.genre === 'interview' || ep.vert === true);
       h += '<button type="button" class="ytep" data-ytep="' + esc(ep.id) + '">' +
-        '<span class="ytthumb"><img src="' + esc(ep.thumb) + '" alt="" loading="lazy"><span class="ytdur">' + esc(fmtDur(ep.duration)) + '</span></span>' +
+        '<span class="ytthumb' + (vert ? ' vert' : '') + '"><img src="' + esc(ep.thumb) + '" alt="" loading="lazy"><span class="ytdur">' + esc(fmtDur(ep.duration)) + '</span></span>' +
         '<span class="yteptx"><span class="ytepko">' + esc(ep.koTitle) + '</span>' +
-          '<span class="ytepm"><b>' + esc(ep.show) + '</b> · 조회 ' + esc(fmtViews(ep.views)) + '</span></span>' +
+          '<span class="ytepm"><b>' + esc(ep.show) + '</b>' + ((Number(ep.views) || 0) ? ' · 조회 ' + esc(fmtViews(ep.views)) : '') + (ep.speakerName ? ' · ' + esc(ep.speakerName) : '') + '</span></span>' +
         '<span class="ytgo" aria-hidden="true">›</span></button>';
     });
     h += '</div>';
@@ -1143,11 +1161,14 @@ window.TK_YT = (function(){
     var ep = curEp();
     if (!ep) return '<p class="ytempty">에피소드를 찾지 못했어요. 목록으로 돌아가 다시 골라 주세요.</p>';
     var g = genreById(genreOf(ep));
+    var vert = (ep.genre === 'interview' || ep.vert === true);
     var h = '<div class="ytbar"><button type="button" class="ytback" data-ytback="1">← 목록</button>' +
       '<span class="ytbartx">' + esc(g.name) + ' · ' + esc(ep.show) + '</span></div>';
     h += '<div class="ytstage">' +
-      '<div class="ytvb"><video id="ytv" playsinline webkit-playsinline preload="metadata" poster="' + esc(ep.thumb) + '"></video>' +
-        '<div class="ytcap" id="ytcapBox" aria-live="polite"></div></div>' +
+      '<div class="ytvb' + (vert ? ' vert' : '') + '"><video id="ytv" playsinline webkit-playsinline preload="metadata" poster="' + esc(ep.thumb) + '"></video>' +
+        (vert ? '' : '<div class="ytcap" id="ytcapBox" aria-live="polite"></div>') + '</div>' +
+      (vert ? '<div class="ytcap ytcapbelow" id="ytcapBox" aria-live="polite"></div>' : '') +
+      '<div class="ytctl">' +
       '<div class="ytseekrow"><input id="ytseek" class="ytseek" type="range" min="0" max="' + (Number(ep.duration) || 1) + '" step="0.05" value="0" aria-label="재생 위치">' +
         '<span class="yttime" id="yttime">0:00 / ' + esc(fmtDur(ep.duration)) + '</span></div>' +
       '<div class="ytcontrols">' +
@@ -1158,7 +1179,7 @@ window.TK_YT = (function(){
       '<div class="ytsettings">' +
         '<span class="ytseglab">자막</span>' +
         '<div class="seg" id="ytmodeSeg" role="group" aria-label="자막 모드">' +
-          '<button type="button" data-ytmode="listen" class="' + (subMode === 'listen' ? 'on' : '') + '">듣기</button>' +
+          '<button type="button" data-ytmode="listen" class="' + (subMode === 'listen' ? 'on' : '') + '">들기</button>' +
           '<button type="button" data-ytmode="en" class="' + (subMode === 'en' ? 'on' : '') + '">영어</button>' +
           '<button type="button" data-ytmode="both" class="' + (subMode === 'both' ? 'on' : '') + '">영+한</button></div>' +
         '<div class="seg" id="ytspeedSeg" role="group" aria-label="재생 속도">' +
@@ -1170,7 +1191,8 @@ window.TK_YT = (function(){
       '<div class="ytinfo"><img src="' + esc(ep.thumb) + '" alt="">' +
         '<div class="ytinfotx"><span class="ytpill">' + esc(ep.topic || g.pill || '') + '</span>' +
           '<h2>' + esc(ep.koTitle) + '</h2>' +
-          '<span class="ytquiet">' + esc(ep.show) + ' · ' + esc(String(ep.date || '').replace(/-/g, '.')) + ' · 조회 ' + esc((Number(ep.views) || 0).toLocaleString('ko-KR')) + '</span></div></div>' +
+          '<span class="ytquiet">' + esc(ep.show) + ' · ' + esc(String(ep.date || '').replace(/-/g, '.')) + ((Number(ep.views) || 0) ? ' · 조회 ' + esc((Number(ep.views) || 0).toLocaleString('ko-KR')) : '') + '</span></div></div>' +
+      '</div>' +
     '</div>' +
     (ep.about ? '<p class="ytabout">' + esc(ep.about) + '</p>' : '') +
     '<div class="ytscript" id="ytscript">' + scriptHtml(ep) + '</div>';
@@ -1192,6 +1214,25 @@ window.TK_YT = (function(){
     } catch(e){}
   }
 
+  /* 유명 인터뷰 쇼츠는 미니앱 번들에서는 페이지 안에 넣은 base64 블롭(TK_INLINE)을 쓰고,
+     웹판(GitHub Pages)에는 파일(yt/video/…m4a)을 쓰도록 둘 다 고려한다 */
+  var ytBlobUrls = {};
+  function ytBlobBytes(b64){
+    var bin = atob(b64), n = bin.length, u8 = new Uint8Array(n);
+    for (var i = 0; i < n; i++) u8[i] = bin.charCodeAt(i);
+    return u8;
+  }
+  function ytSrcOf(ep){
+    var IN = window.TK_INLINE;
+    if (IN && IN[ep.id]) {
+      if (!ytBlobUrls[ep.id]) {
+        try { ytBlobUrls[ep.id] = URL.createObjectURL(new Blob([ytBlobBytes(IN[ep.id])], { type: 'video/mp4' })); } catch(e){}
+      }
+      if (ytBlobUrls[ep.id]) return ytBlobUrls[ep.id];
+    }
+    return ep.video;
+  }
+
   /* ---------------- video + playback ---------------- */
   function bindVideo(){
     var ep = curEp();
@@ -1199,7 +1240,7 @@ window.TK_YT = (function(){
     if (!video || !ep) return;
     try { video.preservesPitch = true; video.webkitPreservesPitch = true; } catch(e){}
     curIdx = 0; target = null; loopOn = false; rowLoop = null; pendingSeek = null; dragging = false;
-    video.src = ep.video;
+    video.src = ytSrcOf(ep);
     try { video.load(); } catch(e){}
     video.playbackRate = speed;
     video.addEventListener('play', syncButtons);
@@ -1700,6 +1741,11 @@ window.TK_YT = (function(){
     var p = String(date || '').split('-');
     return p.length === 3 ? (pad2d(parseInt(p[1], 10)) + '/' + pad2d(parseInt(p[2], 10))) : String(date || '');
   }
+  /* 날짜 전환 버튼 라벨: 상대 일수 대신 항상 ‘12월 20일’ 형식 */
+  function dayLabel(date){
+    var p = String(date || '').split('-');
+    return p.length === 3 ? (parseInt(p[1], 10) + '월 ' + parseInt(p[2], 10) + '일') : String(date || '');
+  }
   function relLabel(date){
     var a = Date.parse(todayStr() + 'T00:00:00Z');
     var b = Date.parse(String(date) + 'T00:00:00Z');
@@ -1860,8 +1906,7 @@ window.TK_YT = (function(){
       var iss = d.issue, on = iss.date === activeDate;
       var done = toNum(lsGet('tk.mission.day.' + iss.date)) > 0;
       return '<button class="dbtn' + (on ? ' on' : '') + (done ? ' claimed' : '') + '" type="button" role="tab" aria-selected="' + (on ? 'true' : 'false') + '" data-day="' + esc(iss.date) + '">' +
-        '<span class="dl">' + esc(relLabel(iss.date)) + '</span>' +
-        '<span class="dd">' + esc(dayShort(iss.date)) + '</span>' +
+        '<span class="dl">' + esc(dayLabel(iss.date)) + '</span>' +
         (done ? '<span class="dck" aria-hidden="true">✅</span>' : '') +
       '</button>';
     }).join('');
@@ -2002,7 +2047,7 @@ window.TK_YT = (function(){
         '<button class="spk" data-play="' + gi + '" aria-label="이 문장 듣기">🔊</button>' +
       '</article>';
     }).join('');
-    return '<section class="group">' +
+    return '<section class="group rgroup" data-rpart="' + si + '">' +
       '<div class="sechead"><span class="pnum">0' + (si + 1) + '</span>' +
         '<div class="sect"><h2>' + esc(sec.name) + '</h2><p>' + esc(sec.ko) + '</p></div>' +
         genderChip(si) +
@@ -2421,12 +2466,17 @@ window.TK_YT = (function(){
     '</nav>' +
     '<section class="panel on" id="panel-read">' +
       previewHtml('read') +
+      '<div class="qseg" id="rseg" role="group" aria-label="원문 파트 선택">' + D.sections.map(function(sec, si){
+        return '<button type="button" class="qtab' + (si === 0 ? ' on' : '') + '" data-rpart="' + si + '">' +
+          '<span class="qtabtop"><span class="qtk">PART ' + (si + 1) + '</span></span>' +
+          '<span class="qtl">' + esc(sec.ko || sec.name || '') + '</span></button>';
+      }).join('') + '</div>' +
       '<div class="toolbar"><div class="seg" id="viewseg"><button data-view="en">🇬🇧 원문+뜻</button><button data-view="both">🔀 한영 대조</button><button data-view="ko">🇰🇷 한국어 해설</button></div></div>' +
       readHtml +
       '<div class="pfoot"><small>문장을 누르면 그 문장만 들려줍니다.<br>Part 1·2·3은 파트마다 여성·남성 목소리가 번갈아 나오고, 날마다 그 순서가 바뀝니다.</small></div>' +
     '</section>' +
     '<section class="panel" id="panel-vocab">' +
-      '<div class="playbar" style="margin-bottom:10px"><span class="voicenote">오늘 단어 ' + D.vocab.length + '개 · 본문 핵심 + 본문 별표(*) 단어 + 주제 연관 · 외운 단어는 ✅로 표시하고, ‘안 외운 것만’으로 모아 볼 수 있어요.</span></div>' +
+      '<div class="playbar" style="margin-bottom:10px"><span class="voicenote">오늘 단어 ' + D.vocab.length + '개 · 본문 핵심 + 본문 별표(*) 단어 · 외운 단어는 ✅로 표시하고, ‘안 외운 것만’으로 모아 볼 수 있어요.</span></div>' +
       '<div class="vfilters" id="vfilters">' +
         '<button class="vfilter on" data-filter="all">전체 <b id="vc-all">' + D.vocab.length + '</b></button>' +
         '<button class="vfilter" data-filter="todo">안 외운 것만 <b id="vc-todo">' + D.vocab.length + '</b></button>' +
@@ -2454,7 +2504,7 @@ window.TK_YT = (function(){
     '</section>' +
     '<section class="panel" id="panel-yt">' +
       '<div class="ytintro"><b>🎬 유튜브 듣기</b>' +
-        '<p>마블 배우 인터뷰와 지미 카 코미디 클립으로 귀를 트는 공간이에요. 재생 중인 문장이 화면에 뜨고, 문장을 누르면 그 문장부터 다시 들려줘요.</p>' +
+        '<p>마블 배우 인터뷰, 지미 카 코미디, 유명 인터뷰 쇼츠로 귀를 트는 공간이에요. 재생 중인 문장이 화면에 뜨고, 문장을 누르면 그 문장부터 다시 들려줘요.</p>' +
         '<span class="ytnote">연습·감상용 · 미션·적립금·달력 도장에는 반영되지 않아요</span></div>' +
       '<div id="ytbody"></div>' +
     '</section>' +
@@ -2776,6 +2826,22 @@ window.TK_YT = (function(){
   });
   var savedQPart = ssGet('tk.qpart');
   if (savedQPart && qTabs.some(function(t){ return t.getAttribute('data-qpart') === savedQPart; })) applyQPart(savedQPart);
+
+  /* ---------------- 원문: PART 1·2·3으로 한 파트씩 보기 (문제 풀이와 같은 qseg/qtab 모양) ---------------- */
+  var rTabs = [].slice.call(document.querySelectorAll('#rseg .qtab'));
+  function applyRPart(k){
+    rTabs.forEach(function(t){ t.classList.toggle('on', t.getAttribute('data-rpart') === k); });
+    [].slice.call(document.querySelectorAll('#panel-read .rgroup')).forEach(function(g){
+      g.classList.toggle('on', g.getAttribute('data-rpart') === k);
+    });
+  }
+  rTabs.forEach(function(t){
+    t.addEventListener('click', function(){
+      applyRPart(t.getAttribute('data-rpart'));
+      ssSet('tk.rpart', t.getAttribute('data-rpart'));
+    });
+  });
+  applyRPart('0');
 
   /* ---------------- reading mode: 한국어 · 한영 · 원문 ---------------- */
   var viewBtns = [].slice.call(document.querySelectorAll('#viewseg button'));
