@@ -1013,7 +1013,7 @@
 </div>
 
 <script src="data.js"></script>
-<script src="audio/timeline.js?v=fa63eb8d"></script>
+<script src="audio/timeline.js?v=02872c62"></script>
 <script src="yt/episodes.js"></script>
 <script>
 /* ============================================================
@@ -1991,7 +1991,12 @@ window.TK_YT = (function(){
   }
   var staticPreloaded = {};
   function prefetchStatic(seg){
-    if (!seg || !seg.url || staticPreloaded[seg.url]) return;
+    if (!seg || !seg.url) return;
+    if (window.fetch && window.URL && URL.createObjectURL) {
+      try { staticLoadBlob(seg.url).catch(function(){}); } catch(e){}
+      return;
+    }
+    if (staticPreloaded[seg.url]) return;
     try {
       var a = new Audio();
       a.preload = 'auto';
@@ -2903,6 +2908,41 @@ window.TK_YT = (function(){
   audio.setAttribute('playsinline', '');
   if ('preservesPitch' in audio) audio.preservesPitch = true;
 
+  /* 정적 오디오(통짜 MP3 + 문장 시각표) 구간 재생 공용 상태 — 2026-12-28 문장 경계 겹침 수정 */
+  var staticCleanup = null;      /* 재생 중인 구간의 rAF·타이머·이벤트 정리 함수 */
+  var staticLoadedKey = '';      /* audio 요소에 지금 올라와 있는 정적 파일 키(seg.url) */
+  var staticBlobCache = {};      /* seg.url → blob: URL (Range를 지원하지 않는 서버에서도 탐색이 정확) */
+  var staticBlobOrder = [];
+  var staticBlobInflight = {};
+  function staticLoadBlob(url){
+    if (staticBlobCache[url]) return Promise.resolve(staticBlobCache[url]);
+    if (staticBlobInflight[url]) return staticBlobInflight[url];
+    if (!window.fetch || !window.URL || !URL.createObjectURL) return Promise.reject(new Error('no_blob'));
+    var p = fetch(url).then(function(res){
+      if (!res.ok) throw new Error('audio_' + res.status);
+      return res.blob();
+    }).then(function(blob){
+      if (!blob || !blob.size) throw new Error('audio_empty');
+      var u = URL.createObjectURL(blob);
+      staticBlobCache[url] = u;
+      staticBlobOrder.push(url);
+      while (staticBlobOrder.length > 10) {
+        var old = staticBlobOrder.shift();
+        if (old === staticLoadedKey) { staticBlobOrder.push(old); break; }
+        var ou = staticBlobCache[old];
+        delete staticBlobCache[old];
+        if (ou) { try { URL.revokeObjectURL(ou); } catch(e){} }
+      }
+      delete staticBlobInflight[url];
+      return u;
+    }, function(err){
+      delete staticBlobInflight[url];
+      throw err;
+    });
+    staticBlobInflight[url] = p;
+    return p;
+  }
+
   function canPlay(){ return !audioBroken || speechOk; }
   function gnorm(g){ return g === 'm' ? 'm' : 'f'; }
   function ttsUrl(text, g){ return 'api/tts?text=' + encodeURIComponent(text) + '&v=' + encodeURIComponent(accent) + '&g=' + gnorm(g); }
@@ -2988,6 +3028,8 @@ window.TK_YT = (function(){
   }
 
   function stopAudio(){
+    if (staticCleanup) { var sc = staticCleanup; staticCleanup = null; try { sc(); } catch(e){} }
+    staticLoadedKey = '';
     try { audio.onended = null; audio.onerror = null; audio.onplaying = null; audio.ontimeupdate = null; audio.onloadedmetadata = null; } catch(e){}
     try { audio.pause(); } catch(e){}
     try { audio.removeAttribute('src'); } catch(e){}
@@ -3127,44 +3169,172 @@ window.TK_YT = (function(){
   }
 
   /* AI 성우 정적 MP3(Aoede/Charon) 구간 재생: 문장 시작 시각으로 옮겨 끝 시각에서 멈춘다.
+     2026-12-28 수정 — 문장 끝이 다음 문장 앞부분까지 넘어가 들리던 문제:
+       (1) 정지 판정을 timeupdate(약 250ms 간격, 기기 부하에 따라 더 늦어짐)에 맡기지 않고
+           requestAnimationFrame + 25ms 인터벌 + 시간 기준 예약 타이머로 20ms 안에 멈춘다.
+       (2) 파일을 blob: URL로 받아 문장 시작 시각 탐색이 서버 Range 지원 여부와 무관하게 정확하다.
+           시작 위치가 목표와 다르게 잡히면 몇 번 다시 옮겨 보고, 그래도 안 되면 예비 서버 TTS 경로로 넘어간다.
+       (3) 같은 트랙 파일은 다음 문장에서 다시 받지 않고 그대로 이어 쓴다.
      파일이 없거나 실패하면 예비 서버 TTS 경로로 넘어간다 */
   function audioPlayStatic(seg, clips, done, my, g){
     if (my !== gen) return;
-    var settled = false, watch, started = false, startedPlay = false;
+    if (staticCleanup) { var prev = staticCleanup; staticCleanup = null; try { prev(); } catch(e){} }
+    try { audio.onended = null; audio.onerror = null; audio.onplaying = null; audio.ontimeupdate = null; audio.onloadedmetadata = null; } catch(e){}
+    try { audio.pause(); } catch(e){}
+
+    var settled = false, started = false, startedPlay = false, metaDone = false;
+    var watch = 0, rafId = 0, pollId = 0, deadlineId = 0, seekWatch = 0;
+    var seekTries = 0, tickFails = 0;
+    var startAt = Math.max(0, +seg.start || 0);
+    var endAt = +seg.end || 0;
+    var url = seg.url;
+    var TOL = 0.12;
+
+    function clearGuards(){
+      if (watch) { clearTimeout(watch); watch = 0; }
+      if (deadlineId) { clearTimeout(deadlineId); deadlineId = 0; }
+      if (seekWatch) { clearTimeout(seekWatch); seekWatch = 0; }
+      if (rafId && window.cancelAnimationFrame) { try { cancelAnimationFrame(rafId); } catch(e){} }
+      rafId = 0;
+      if (pollId) { clearInterval(pollId); pollId = 0; }
+    }
+    function unbind(){
+      try {
+        audio.removeEventListener('loadedmetadata', onMeta);
+        audio.removeEventListener('canplay', onCanPlay);
+        audio.removeEventListener('seeked', onSeeked);
+        audio.removeEventListener('playing', onPlaying);
+        audio.removeEventListener('ended', onEnded);
+        audio.removeEventListener('error', onError);
+      } catch(e){}
+    }
+    function cleanup(){
+      clearGuards(); unbind();
+      settled = true;
+      try { audio.pause(); } catch(e){}
+    }
     function fallback(){
       if (settled || my !== gen) return;
+      clearGuards(); unbind();
       settled = true;
-      clearTimeout(watch);
-      try { audio.onended = null; audio.onerror = null; audio.onplaying = null; audio.ontimeupdate = null; audio.onloadedmetadata = null; } catch(e){}
+      staticLoadedKey = '';
+      try { audio.pause(); } catch(e){}
+      if (staticCleanup === cleanup) staticCleanup = null;
+      if (my !== gen) return;
       audioPlay(clips, 0, done, my, g);
     }
     function finish(){
       if (settled || my !== gen) return;
+      clearGuards(); unbind();
       settled = true;
-      clearTimeout(watch);
       try { audio.pause(); } catch(e){}
+      if (staticCleanup === cleanup) staticCleanup = null;
       if (done) done();
     }
-    function begin(){
-      if (settled || my !== gen || startedPlay) return;
+    function armDeadline(){
+      if (deadlineId) { clearTimeout(deadlineId); deadlineId = 0; }
+      if (settled || !(endAt > 0)) return;
+      var sp = Math.max(0.5, rate || 1);
+      var left = (endAt - (audio.currentTime || 0)) / sp;
+      deadlineId = setTimeout(function(){
+        deadlineId = 0;
+        if (settled) return;
+        if (my !== gen) { cleanup(); return; }
+        if (audio.paused) { armDeadline(); return; }
+        var rem = (endAt - (audio.currentTime || 0)) / sp;
+        if (rem > 0.05) { armDeadline(); return; }
+        finish();
+      }, Math.max(30, Math.round(left * 1000) + 45));
+    }
+    function tick(){
+      if (settled) return;
+      if (my !== gen) { cleanup(); return; }
+      var t = audio.currentTime || 0;
+      if ((endAt > 0 && t >= endAt - 0.015) || audio.ended) { finish(); return; }
+    }
+    function tickRaf(){
+      tick();
+      if (!settled && my === gen && window.requestAnimationFrame) rafId = requestAnimationFrame(tickRaf);
+      else rafId = 0;
+    }
+    function startPlay(){
+      if (startedPlay || settled || my !== gen) return;
       startedPlay = true;
-      try { audio.currentTime = Math.max(0, seg.start || 0); } catch(e){}
+      if (seekWatch) { clearTimeout(seekWatch); seekWatch = 0; }
       try { audio.playbackRate = rate; } catch(e){}
       try {
         var p = audio.play();
-        if (p && p.catch) p.catch(function(){ fallback(); });
-      } catch(e){ fallback(); }
+        if (p && p.catch) p.catch(function(){ if (!settled && my === gen) fallback(); });
+      } catch(e){ fallback(); return; }
+      armDeadline();
+      if (window.requestAnimationFrame) rafId = requestAnimationFrame(tickRaf);
+      pollId = setInterval(tick, 25);
     }
+    function checkSeek(){
+      if (settled || startedPlay || my !== gen) return;
+      var t = audio.currentTime || 0;
+      if (startAt <= 0.02 || Math.abs(t - startAt) <= TOL) { startPlay(); return; }
+      if (audio.seeking) { seekWatch = setTimeout(checkSeek, 400); return; }
+      if (seekTries < 3) {
+        seekTries++;
+        try { audio.currentTime = startAt; } catch(e){}
+        seekWatch = setTimeout(checkSeek, 400);
+        return;
+      }
+      fallback();
+    }
+    function seekToStart(){
+      if (settled || startedPlay || my !== gen) return;
+      if (startAt <= 0.02) { startPlay(); return; }
+      try { audio.currentTime = startAt; } catch(e){ startPlay(); return; }
+      var t = audio.currentTime || 0;
+      if (!audio.seeking && Math.abs(t - startAt) <= TOL) { startPlay(); return; }
+      if (seekWatch) clearTimeout(seekWatch);
+      seekWatch = setTimeout(checkSeek, 500);
+    }
+    function onSeeked(){ checkSeek(); }
+    function onMeta(){
+      if (settled || my !== gen || metaDone) return;
+      metaDone = true;
+      seekToStart();
+    }
+    function onCanPlay(){
+      if (settled || my !== gen) return;
+      if (!metaDone) onMeta();
+      else if (!startedPlay) seekToStart();
+    }
+    function onPlaying(){ started = true; audioFails = 0; }
+    function onEnded(){ finish(); }
+    function onError(){ fallback(); }
+
+    staticCleanup = cleanup;
     watch = setTimeout(function(){ if (!started) fallback(); }, 9000);
-    audio.onloadedmetadata = begin;
-    audio.onplaying = function(){ started = true; audioFails = 0; };
-    audio.ontimeupdate = function(){
-      if (!started) started = true;
-      if (!settled && seg.end > 0 && audio.currentTime >= seg.end - 0.02) finish();
-    };
-    audio.onended = function(){ finish(); };
-    audio.onerror = function(){ fallback(); };
-    audio.src = seg.url;
+    audio.addEventListener('loadedmetadata', onMeta);
+    audio.addEventListener('canplay', onCanPlay);
+    audio.addEventListener('seeked', onSeeked);
+    audio.addEventListener('playing', onPlaying);
+    audio.addEventListener('ended', onEnded);
+    audio.addEventListener('error', onError);
+
+    function attach(srcUrl){
+      if (settled || my !== gen) return;
+      staticLoadedKey = url;
+      audio.src = srcUrl;
+    }
+    if (staticLoadedKey === url && audio.readyState >= 2) {
+      seekToStart();
+    } else if (window.fetch && window.URL && URL.createObjectURL) {
+      staticLoadBlob(url).then(function(blobUrl){
+        if (settled || my !== gen) return;
+        if (staticLoadedKey === url && audio.readyState >= 2) seekToStart();
+        else attach(blobUrl);
+      }).catch(function(){
+        if (settled || my !== gen) return;
+        attach(url);
+      });
+    } else {
+      attach(url);
+    }
   }
 
   var rateBtns = [].slice.call(document.querySelectorAll('#rateseg button'));
@@ -3280,12 +3450,12 @@ window.TK_YT = (function(){
     var my = ++gen;
     g = gnorm(g);
     lastGender = g;
+    var clips = chunksOf(text);
+    if (!clips.length) { stopAudio(); stopSpeech(); if (done) done(); return; }
+    if (audioBroken || !window.fetch) { stopAudio(); stopSpeech(); saySpeech(clips.join(' '), done, my, g); return; }
+    if (staticSeg) { stopSpeech(); audioPlayStatic(staticSeg, clips, done, my, g); return; }
     stopAudio();
     stopSpeech();
-    var clips = chunksOf(text);
-    if (!clips.length) { if (done) done(); return; }
-    if (audioBroken || !window.fetch) { saySpeech(clips.join(' '), done, my, g); return; }
-    if (staticSeg) { audioPlayStatic(staticSeg, clips, done, my, g); return; }
     audioPlay(clips, 0, done, my, g);
   }
 
