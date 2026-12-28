@@ -1013,7 +1013,7 @@
 </div>
 
 <script src="data.js"></script>
-<script src="audio/timeline.js?v=41b935ac"></script>
+<script src="audio/timeline.js?v=25c85928"></script>
 <script src="yt/episodes.js"></script>
 <script>
 /* ============================================================
@@ -2072,7 +2072,7 @@ window.TK_YT = (function(){
   /* 단어: 본문 핵심 8(기존) + 본문 별표(*) 단어 전부 + 주제 연관 단어 → 소제목으로 구분해 보여 준다 */
   var vocabHtml = (function(){
     var VB = { core: ['📌', '본문 핵심 단어', '오늘 본문의 핵심 어휘'],
-               star: ['⭐', '본문 별표 단어', '본문에 *로 표시된 단어 전부'],
+               star: ['⭐', '본문 별표 단어', '본문에 *로 표시된 단어 중 배울 만한 것'],
                topic: ['🔗', '주제 연관 단어', '주제와 이어지는 연관 어휘'] };
     var out = [], lastGroup = null;
     D.vocab.forEach(function(v){
@@ -3429,14 +3429,35 @@ window.TK_YT = (function(){
     playBtn.disabled = !canPlay() || playingAll;
   }
 
+  /* 2026-12-29 수정 — 전체 듣기가 Part 1→Part 2→Part 3로 넘어가도 화면이 이전 파트에 머물던 문제.
+     문장을 칠하기 전에 그 문장이 속한 파트가 지금 열려 있는지 보고, 재생이 다음 파트로 넘어가면
+     파트 탭(#rseg)과 본문 파트(.rgroup)를 그 파트로 자동 전환한 뒤 그 문장으로 스크롤한다.
+     재생 중에 사용자가 다른 파트 탭을 직접 누른 경우에는 같은 파트 안에서 화면을 되돌리지 않고,
+     다음 파트로 넘어가는 순간에만 따라간다. 정지·다시 듣기는 lastPlaySi를 비워 처음부터 다시 따라간다. */
+  var lastPlaySi = -1;
   function highlight(gi){
     var prev = document.querySelector('.sent.on');
     if (prev) prev.classList.remove('on');
     if (gi < 0) return;
+    var s = flat[gi] || {};
+    var si = typeof s.si === 'number' ? s.si : -1;
+    var switched = false;
+    if (si >= 0 && si !== lastPlaySi && typeof applyRPart === 'function') {
+      applyRPart(String(si));
+      ssSet('tk.rpart', String(si));
+      switched = true;
+    }
+    if (si >= 0) lastPlaySi = si;
     var el = document.querySelector('.sent[data-flat="' + gi + '"]');
-    if (el) {
-      el.classList.add('on');
-      if (el.scrollIntoView) el.scrollIntoView({ block: 'center', behavior: 'smooth' });
+    if (!el) return;
+    var grp = el.closest ? el.closest('.rgroup') : null;
+    if (grp && !grp.classList.contains('on')) return;   /* 사용자가 다른 파트를 보고 있으면 그대로 둔다 */
+    el.classList.add('on');
+    var scrollIt = function(){ if (el.scrollIntoView) el.scrollIntoView({ block: 'center', behavior: 'smooth' }); };
+    if (switched) {
+      try { requestAnimationFrame(function(){ requestAnimationFrame(scrollIt); }); } catch(e){ scrollIt(); }
+    } else {
+      scrollIt();
     }
   }
 
@@ -3493,6 +3514,7 @@ window.TK_YT = (function(){
     clearGap();
     playingAll = false;
     current = -1;
+    lastPlaySi = -1;
     gen++;
     stopAudio();
     stopSpeech();
@@ -3503,6 +3525,7 @@ window.TK_YT = (function(){
   if (playBtn) playBtn.addEventListener('click', function(){
     audioBroken = false; audioFails = 0; voiceNote();
     if (!canPlay()) { voiceNote(); return; }
+    lastPlaySi = -1;   /* 전체 듣기는 늘 Part 1부터 — 지금 보던 파트와 상관없이 파트 1 화면으로 따라간다 */
     playAt(0, true);
   });
   if (stopBtn) stopBtn.addEventListener('click', stopAll);
