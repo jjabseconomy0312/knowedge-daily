@@ -3242,7 +3242,7 @@ window.TK_YT = (function(){
         if (my !== gen) { cleanup(); return; }
         if (audio.paused) { armDeadline(); return; }
         var rem = (endAt - (audio.currentTime || 0)) / sp;
-        if (rem > 0.05) { armDeadline(); return; }
+        if (rem > 0) { armDeadline(); return;}     // 재생 속도·버퍼링으로 낡았으면 남은 시간만큼 다시
         finish();
       }, Math.max(30, Math.round(left * 1000) + 45));
     }
@@ -3250,7 +3250,8 @@ window.TK_YT = (function(){
       if (settled) return;
       if (my !== gen) { cleanup(); return; }
       var t = audio.currentTime || 0;
-      if ((endAt > 0 && t >= endAt - 0.015) || audio.ended) { finish(); return; }
+      /* 재생 속도 1.2x에서는 currentTime이 실제 위치보다 조금 앞서 보고되어 endAt 직후에 멈춰야 끝 음절을 안 자른다(간격 0.45초 안의 무음). */
+      if ((endAt > 0 && t >= endAt + 0.05) || audio.ended) { finish(); return; }
     }
     function tickRaf(){
       tick();
